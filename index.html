@@ -499,6 +499,9 @@
       <button onclick="saveModalSet()" class="w-full h-14 bg-emerald-600 hover:bg-emerald-500 active:scale-98 text-white font-black text-base rounded-2xl transition-all shadow-xl shadow-emerald-600/30 flex items-center justify-center gap-2 mt-2">
         <span>✓ ZATWIERDŹ SERIĘ</span>
       </button>
+      <button onclick="unmarkModalSet()" id="modal-unmark-btn" class="hidden w-full text-xs text-rose-400 hover:text-rose-300 py-1.5 font-bold text-center transition-colors">
+        ✕ Cofnij / Oznacz jako niewykonaną
+      </button>
 
     </div>
   </div>
@@ -750,26 +753,99 @@
       const plan = workoutsData[activePlanKey];
       if (!plan || !plan.exercises) return;
 
+      // Oblicz ogólny postęp całego treningu
+      let totalSetsCount = 0;
+      let completedSetsCount = 0;
+      plan.exercises.forEach(ex => {
+        const exSets = workoutState[ex.id] || [];
+        totalSetsCount += exSets.length;
+        completedSetsCount += exSets.filter(s => s.done).length;
+      });
+
+      const totalPct = totalSetsCount > 0 ? Math.round((completedSetsCount / totalSetsCount) * 100) : 0;
+
+      // Pasek postępu sesji treningowej na samej górze
+      const overallProgress = document.createElement('div');
+      overallProgress.className = "bg-slate-950 p-3 sm:p-3.5 rounded-2xl border border-slate-800 flex items-center justify-between gap-3 shadow-sm";
+      overallProgress.innerHTML = `
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span class="text-slate-300 font-bold flex items-center gap-1.5">
+              <span class="text-base">${completedSetsCount === totalSetsCount && totalSetsCount > 0 ? '🏆' : '⚡'}</span>
+              <span>Postęp treningu:</span>
+            </span>
+            <span class="font-mono font-black ${completedSetsCount === totalSetsCount && totalSetsCount > 0 ? 'text-emerald-400' : 'text-amber-400'}">
+              ${completedSetsCount} / ${totalSetsCount} serii (${totalPct}%)
+            </span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden p-0.5 border border-slate-800">
+            <div class="h-full bg-gradient-to-r from-emerald-500 to-emerald-400 rounded-full transition-all duration-500" style="width: ${totalPct}%"></div>
+          </div>
+        </div>
+      `;
+      container.appendChild(overallProgress);
+
       plan.exercises.forEach((ex, exIdx) => {
         const exSets = workoutState[ex.id] || [];
         const card = document.createElement('div');
         card.className = "bg-slate-950 border border-slate-800/90 rounded-2xl p-3.5 sm:p-4 space-y-3";
 
+        const firstUndoneIdx = exSets.findIndex(s => !s.done);
+        const doneCount = exSets.filter(s => s.done).length;
+        const allDone = doneCount === exSets.length && exSets.length > 0;
+
         let setsHtml = '';
         exSets.forEach((set, setIdx) => {
           const isDone = set.done;
-          const bgClass = isDone 
-            ? 'bg-emerald-950/40 border-2 border-emerald-500 text-emerald-300' 
-            : 'bg-slate-900/80 border border-slate-800 hover:border-slate-700 text-slate-200';
-          
+          const isCurrent = !isDone && (setIdx === firstUndoneIdx);
+
+          let cardStyle = "";
+          let badgeHtml = "";
+          let weightClass = "text-white";
+          let repsClass = "text-slate-400";
+
+          if (isDone) {
+            // 🟢 WYKONANA: Soczysty zielony kafelek z wyraźnym znacznikiem
+            cardStyle = "bg-emerald-950/80 border-2 border-emerald-500 text-emerald-100 shadow-md shadow-emerald-950/50";
+            badgeHtml = `
+              <span class="text-[10px] font-black text-emerald-400 flex items-center gap-1">
+                <span class="w-3.5 h-3.5 rounded-full bg-emerald-500/30 text-emerald-300 flex items-center justify-center text-[9px] font-black">✓</span>
+                <span>S${setIdx + 1}</span>
+              </span>
+              <span class="text-[8px] uppercase tracking-wider font-extrabold bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded">ZROBIONE</span>
+            `;
+            weightClass = "text-emerald-200";
+            repsClass = "text-emerald-300 font-bold";
+          } else if (isCurrent) {
+            // 🟠 BIEŻĄCA (TERAZ): Podświetlenie z pulsującym znacznikiem "TERAZ"
+            cardStyle = "bg-amber-950/30 border-2 border-amber-400 text-amber-100 ring-2 ring-amber-400/20 shadow-lg shadow-amber-500/20 scale-[1.03] transition-all";
+            badgeHtml = `
+              <span class="text-[10px] font-black text-amber-400 flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping inline-block"></span>
+                <span>S${setIdx + 1}</span>
+              </span>
+              <span class="text-[8px] uppercase tracking-wider font-black bg-amber-400 text-slate-950 px-1.5 py-0.5 rounded shadow-sm animate-pulse">TERAZ</span>
+            `;
+            weightClass = "text-white font-extrabold";
+            repsClass = "text-amber-300 font-bold";
+          } else {
+            // ⚪ PRZYSZŁA (NIEWYKONANA): Elegancki ciemnoszary kafelek
+            cardStyle = "bg-slate-900/60 border border-slate-800/80 text-slate-400 opacity-60 hover:opacity-100 transition-all";
+            badgeHtml = `
+              <span class="text-[10px] font-bold text-slate-500">S${setIdx + 1}</span>
+              <span class="text-slate-600 text-xs font-mono">•</span>
+            `;
+            weightClass = "text-slate-300 font-bold";
+            repsClass = "text-slate-500";
+          }
+
           setsHtml += `
-            <div onclick="openSetEditor('${ex.id}', '${ex.name.replace(/'/g, "\\'")}', ${setIdx})" class="${bgClass} min-h-[58px] rounded-xl p-2.5 text-center cursor-pointer active:scale-95 transition-all shadow-sm flex flex-col justify-center">
-              <div class="flex items-center justify-between text-[10px] font-bold">
-                <span class="text-slate-400">S${setIdx + 1}</span>
-                <span class="${isDone ? 'text-emerald-400' : 'text-slate-600'}">${isDone ? '✓' : '•'}</span>
+            <div onclick="openSetEditor('${ex.id}', '${ex.name.replace(/'/g, "\\'")}', ${setIdx})" class="${cardStyle} min-h-[64px] rounded-xl p-2 sm:p-2.5 text-center cursor-pointer active:scale-95 transition-all flex flex-col justify-between select-none">
+              <div class="flex items-center justify-between leading-none mb-1">
+                ${badgeHtml}
               </div>
-              <div class="text-base sm:text-lg font-black text-white font-mono mt-0.5 leading-tight">${set.weight} kg</div>
-              <div class="text-[11px] ${isDone ? 'text-emerald-300 font-bold' : 'text-slate-400'}">${set.reps} powt.</div>
+              <div class="text-base sm:text-lg font-black ${weightClass} font-mono leading-tight">${set.weight} kg</div>
+              <div class="text-[11px] ${repsClass} leading-tight">${set.reps} powt.</div>
             </div>
           `;
         });
@@ -780,7 +856,9 @@
               <h4 class="text-xs sm:text-sm font-bold text-white leading-tight">${exIdx + 1}. ${ex.name}</h4>
               <div class="text-[11px] text-amber-400 font-mono mt-0.5 truncate">Ostatnio: ${ex.lastLog || 'brak'}</div>
             </div>
-            <span class="text-[10px] bg-slate-900 text-slate-400 px-2 py-0.5 rounded border border-slate-800 font-bold shrink-0">${exSets.length} serie</span>
+            <span class="text-[10px] ${allDone ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' : (doneCount > 0 ? 'bg-indigo-500/20 text-indigo-300 border-indigo-500/30' : 'bg-slate-900 text-slate-400 border-slate-800')} px-2.5 py-1 rounded-full border font-bold shrink-0 flex items-center gap-1 transition-colors">
+              ${allDone ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Ukończone ✓' : `${doneCount} / ${exSets.length} serii`}
+            </span>
           </div>
 
           <div class="grid grid-cols-4 gap-2">
@@ -804,6 +882,15 @@
       document.getElementById('modal-exercise-name').innerText = exName;
       document.getElementById('modal-set-title').innerText = `Edycja: Seria ${setIdx + 1}`;
       updateModalDisplay();
+
+      const unmarkBtn = document.getElementById('modal-unmark-btn');
+      if (unmarkBtn) {
+        if (set.done) {
+          unmarkBtn.classList.remove('hidden');
+        } else {
+          unmarkBtn.classList.add('hidden');
+        }
+      }
 
       document.getElementById('set-editor-modal').classList.remove('hidden');
     }
@@ -844,7 +931,15 @@
 
       closeSetEditor();
       renderWorkoutExercises();
-      showToast(`Zapisano serię ${activeSetIdx + 1}: ${modalWeight} kg × ${modalReps}`);
+      showToast(`Zapisano serię ${activeSetIdx + 1}: ${modalWeight} kg × ${modalReps} ✓`);
+    }
+
+    function unmarkModalSet() {
+      if (!activeExerciseId || workoutState[activeExerciseId] === undefined) return;
+      workoutState[activeExerciseId][activeSetIdx].done = false;
+      closeSetEditor();
+      renderWorkoutExercises();
+      showToast(`Oznaczono serię ${activeSetIdx + 1} jako do wykonania`);
     }
 
     // Zapis i wysyłka do arkusza Google
