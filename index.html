@@ -445,15 +445,41 @@
         </button>
       </div>
 
-      <!-- Wyświetlacz Wagi i Powtórzeń (Giant Font) -->
+      <!-- Wyświetlacz Wagi i Powtórzeń (Bezpośrednie pole edycji + przyciski) -->
       <div class="grid grid-cols-2 gap-3">
-        <div class="bg-slate-950 p-3.5 rounded-2xl border border-slate-800 text-center">
-          <div class="text-[10px] uppercase font-bold text-slate-400">Ciężar Roboczy</div>
-          <div class="text-3xl sm:text-4xl font-black text-white font-mono mt-1" id="modal-weight-val">100 <span class="text-sm font-normal text-slate-400">kg</span></div>
+        <!-- CIĘŻAR ROBOCZY (Bezpośrednia edycja) -->
+        <div class="bg-slate-950 p-3 rounded-2xl border border-slate-800 focus-within:border-amber-400 focus-within:ring-2 focus-within:ring-amber-400/20 transition-all text-center">
+          <label for="modal-weight-input" class="text-[10px] uppercase font-bold text-slate-400 block mb-1 cursor-pointer">Ciężar Roboczy</label>
+          <div class="flex items-center justify-center gap-1">
+            <input 
+              type="number" 
+              step="0.5" 
+              inputmode="decimal"
+              id="modal-weight-input" 
+              class="w-24 sm:w-28 text-center text-3xl sm:text-4xl font-black text-white font-mono bg-transparent border-b-2 border-slate-700 focus:border-amber-400 outline-none p-0 transition-colors"
+              oninput="onModalWeightInput(this.value)"
+            >
+            <span class="text-sm font-bold text-slate-400">kg</span>
+          </div>
+          <div class="text-[9px] text-slate-500 font-medium mt-1">dotknij, by wpisać z klawiatury</div>
         </div>
-        <div class="bg-slate-950 p-3.5 rounded-2xl border border-slate-800 text-center">
-          <div class="text-[10px] uppercase font-bold text-slate-400">Powtórzenia</div>
-          <div class="text-3xl sm:text-4xl font-black text-white font-mono mt-1" id="modal-reps-val">8 <span class="text-sm font-normal text-slate-400">powt.</span></div>
+
+        <!-- POWTÓRZENIA (Bezpośrednia edycja) -->
+        <div class="bg-slate-950 p-3 rounded-2xl border border-slate-800 focus-within:border-blue-400 focus-within:ring-2 focus-within:ring-blue-400/20 transition-all text-center">
+          <label for="modal-reps-input" class="text-[10px] uppercase font-bold text-slate-400 block mb-1 cursor-pointer">Powtórzenia</label>
+          <div class="flex items-center justify-center gap-1">
+            <input 
+              type="number" 
+              step="1" 
+              min="1" 
+              inputmode="numeric"
+              id="modal-reps-input" 
+              class="w-20 sm:w-24 text-center text-3xl sm:text-4xl font-black text-white font-mono bg-transparent border-b-2 border-slate-700 focus:border-blue-400 outline-none p-0 transition-colors"
+              oninput="onModalRepsInput(this.value)"
+            >
+            <span class="text-sm font-bold text-slate-400">powt.</span>
+          </div>
+          <div class="text-[9px] text-slate-500 font-medium mt-1">dotknij, by wpisać z klawiatury</div>
         </div>
       </div>
 
@@ -899,6 +925,20 @@
       document.getElementById('set-editor-modal').classList.add('hidden');
     }
 
+    function onModalWeightInput(val) {
+      const parsed = parseFloat(val);
+      if (!isNaN(parsed) && parsed >= 0) {
+        modalWeight = parsed;
+      }
+    }
+
+    function onModalRepsInput(val) {
+      const parsed = parseInt(val);
+      if (!isNaN(parsed) && parsed >= 0) {
+        modalReps = parsed;
+      }
+    }
+
     function modifyModalWeight(delta) {
       modalWeight = Math.max(0, Math.round((modalWeight + delta) * 10) / 10);
       updateModalDisplay();
@@ -910,12 +950,25 @@
     }
 
     function updateModalDisplay() {
-      document.getElementById('modal-weight-val').innerHTML = `${modalWeight.toString().replace('.', ',')} <span class="text-sm font-normal text-slate-400">kg</span>`;
-      document.getElementById('modal-reps-val').innerHTML = `${modalReps} <span class="text-sm font-normal text-slate-400">powt.</span>`;
+      const wInput = document.getElementById('modal-weight-input');
+      const rInput = document.getElementById('modal-reps-input');
+      if (wInput) wInput.value = modalWeight;
+      if (rInput) rInput.value = modalReps;
     }
 
     function saveModalSet() {
       if (!activeExerciseId || workoutState[activeExerciseId] === undefined) return;
+
+      const wInput = document.getElementById('modal-weight-input');
+      const rInput = document.getElementById('modal-reps-input');
+      if (wInput) {
+        const parsedW = parseFloat(wInput.value);
+        if (!isNaN(parsedW) && parsedW >= 0) modalWeight = parsedW;
+      }
+      if (rInput) {
+        const parsedR = parseInt(rInput.value);
+        if (!isNaN(parsedR) && parsedR >= 1) modalReps = parsedR;
+      }
 
       const currentSets = workoutState[activeExerciseId];
       currentSets[activeSetIdx] = {
