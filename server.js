@@ -1470,175 +1470,147 @@ Pisz bezpośrednio do Karola po polsku, konkretnie i zwięźle. Bez zbędnych ws
 // ==========================================
 
 async function syncRespoData() {
-  const cookieName = process.env.RESPO_COOKIE_NAME;
-  const cookieVal = process.env.RESPO_COOKIE_VALUE;
+  const db = readDB();
+  const activeUser = db.activeUser || 'husband';
+  const profile = db.profiles[activeUser] || {};
+  const todayStr = new Date().toISOString().split('T')[0];
 
-  if (!cookieName || !cookieVal) {
-    console.log("[Respo Sync] Brak konfiguracji RESPO_COOKIE_NAME / RESPO_COOKIE_VALUE w .env (używam bazy podręcznej)");
-    const db = readDB();
-    const activeUser = db.activeUser || 'husband';
-    const profile = db.profiles[activeUser] || {};
-    const todayStr = new Date().toISOString().split('T')[0];
+  let token = profile.respoApiToken || process.env.RESPO_API_TOKEN || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjk5NzY5LCJpYXQiOjE3ODg2MDk1OTh9.EBYW-5_HOAWSQIYDBuJ4b-inEkoBUzA9aQJJVoLXJIs";
+
+  async function fetchPlansAndDiary(apiTok) {
+    const plansRes = await fetch('https://api.centrumrespo.pl/user/v1/plans', {
+      headers: {
+        'Cookie': `api.token=${apiTok}`,
+        'Origin': 'https://centrumrespo.pl',
+        'Referer': 'https://centrumrespo.pl/',
+        'User-Agent': 'Mozilla/5.0'
+      }
+    });
+    if (!plansRes.ok) throw new Error(`Plans returned HTTP ${plansRes.status}`);
+    const plans = await plansRes.json();
+    if (!Array.isArray(plans) || plans.length === 0) throw new Error("Brak aktywnych planów na koncie Respo.");
+    const currentPlan = plans.find(p => p.current) || plans[0];
+
+    const diaryRes = await fetch(`https://api.centrumrespo.pl/user/v1/plans/${currentPlan.id}/diary`, {
+      headers: {
+        'Cookie': `api.token=${apiTok}`,
+        'Origin': 'https://centrumrespo.pl',
+        'Referer': 'https://centrumrespo.pl/',
+        'User-Agent': 'Mozilla/5.0'
+      }
+    });
+    if (!diaryRes.ok) throw new Error(`Diary returned HTTP ${diaryRes.status}`);
+    const diaryData = await diaryRes.json();
+    return { currentPlan, diaryData };
+  }
+
+  try {
+    let result;
+    try {
+      result = await fetchPlansAndDiary(token);
+    } catch (apiErr) {
+      console.log("[Respo Sync] Próba odświeżenia tokenu przez dashboard:", apiErr.message);
+      const cookieName = process.env.RESPO_COOKIE_NAME;
+      const cookieVal = process.env.RESPO_COOKIE_VALUE;
+      if (cookieName && cookieVal) {
+        const dashRes = await fetch('https://centrumrespo.pl/konto-dashboard/diet/', {
+          headers: {
+            'Cookie': `${cookieName}=${cookieVal}`,
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+          }
+        });
+        const setCookies = dashRes.headers.getSetCookie ? dashRes.headers.getSetCookie() : [dashRes.headers.get('set-cookie')];
+        for (const c of setCookies) {
+          const m = c && c.match(/api\.token=([^;]+)/);
+          if (m) {
+            token = m[1];
+            profile.respoApiToken = token;
+            writeDB(db);
+            break;
+          }
+        }
+        result = await fetchPlansAndDiary(token);
+      } else {
+        throw apiErr;
+      }
+    }
+
+    const { currentPlan, diaryData } = result;
+    const targetDiary = (diaryData.diary && diaryData.diary[todayStr]) || {};
+
+    // Mapuj nawodnienie
+    const waterConsumed = (targetDiary.consumed && targetDiary.consumed.water) || 0;
+    const waterTarget = (targetDiary.toConsume && targetDiary.toConsume.water) || 2800;
+    const amountsOfWater = (targetDiary.consumed && targetDiary.consumed.amountsOfWater) || [];
+
+    // Mapuj posiłki
+    const mealTypes = ["Śniadanie", "II Śniadanie", "Obiad", "Przekąska", "Kolacja"];
+    const mappedMeals = (targetDiary.meals || []).map((rm, idx) => ({
+      id: `respo_${rm.id || idx}`,
+      respoId: rm.id,
+      recipeId: rm.recipeId,
+      name: rm.name || rm.n || `Posiłek ${idx + 1}`,
+      type: mealTypes[idx] || "Posiłek",
+      kcal: (rm.nutris && rm.nutris.kcal) || rm.cal || 500,
+      protein: (rm.nutris && rm.nutris.protein) || rm.p || 35,
+      carbs: (rm.nutris && rm.nutris.carbo) || rm.c || 50,
+      fat: (rm.nutris && rm.nutris.fat) || rm.f || 15,
+      eaten: !!rm.eaten,
+      time: typeof rm.eaten === 'string' ? rm.eaten : (rm.eaten ? "Zjedzone" : null),
+      isRespo: true
+    }));
+
+    if (!db.meals) db.meals = {};
+    if (!db.meals[activeUser]) db.meals[activeUser] = {};
+    if (mappedMeals.length > 0) {
+      db.meals[activeUser][todayStr] = mappedMeals;
+    }
+
+    if (!profile.hydration) profile.hydration = {};
+    profile.hydration[todayStr] = {
+      totalMl: waterConsumed,
+      targetMl: waterTarget,
+      drinks: amountsOfWater.map(w => ({
+        name: 'Woda',
+        amount: w,
+        time: 'W ciągu dnia'
+      }))
+    };
+
+    profile.respoSync = {
+      lastSync: new Date().toISOString(),
+      planName: currentPlan.name || "Męska Budowa",
+      cpm: currentPlan.cpm || 2912,
+      targetSteps: targetDiary.stodo || 10000,
+      waterConsumed,
+      waterTarget
+    };
+    profile.respoSessionExpired = false;
+    writeDB(db);
+
+    console.log(`[Respo Sync LIVE] Zsynchronizowano na żywo! Woda: ${waterConsumed}/${waterTarget} ml, Posiłki: ${mappedMeals.length}`);
+
+    return {
+      success: true,
+      liveData: true,
+      fromCache: false,
+      sessionExpired: false,
+      message: "Zsynchronizowano na żywo z Centrum Respo!",
+      date: todayStr,
+      hydration: { totalMl: waterConsumed, targetMl: waterTarget, drinks: profile.hydration[todayStr].drinks },
+      meals: mappedMeals,
+      respoSync: profile.respoSync
+    };
+
+  } catch (err) {
+    console.error("[Respo Sync] Używam bazy podręcznej:", err.message);
     const meals = (db.meals && db.meals[activeUser] && db.meals[activeUser][todayStr]) || [];
     const hydration = (profile.hydration && profile.hydration[todayStr]) || { totalMl: 0, targetMl: 2800, drinks: [] };
     return {
       success: true,
       fromCache: true,
-      sessionExpired: true,
-      warning: "Załadowano jadłospis z bazy podręcznej.",
-      hydration,
-      meals,
-      respoSync: profile.respoSync
-    };
-  }
-
-  try {
-    // 1. Pobierz api.token z konta webowego
-    const dashRes = await fetch('https://centrumrespo.pl/konto-dashboard/diet/', {
-      headers: {
-        'Cookie': `${cookieName}=${cookieVal}`,
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
-      }
-    });
-
-    const setCookies = dashRes.headers.getSetCookie ? dashRes.headers.getSetCookie() : [dashRes.headers.get('set-cookie')];
-    let apiToken = null;
-    for (const c of setCookies) {
-      const m = c && c.match(/api\.token=([^;]+)/);
-      if (m) {
-        apiToken = m[1];
-        break;
-      }
-    }
-
-    if (!apiToken) {
-      throw new Error("Nie udało się pobrać api.token z odpowiedzi Centrum Respo.");
-    }
-
-    // 2. Pobierz aktualny plan
-    const plansRes = await fetch('https://api.centrumrespo.pl/user/v1/plans', {
-      headers: {
-        'Cookie': `api.token=${apiToken}`,
-        'Origin': 'https://centrumrespo.pl',
-        'Referer': 'https://centrumrespo.pl/',
-        'User-Agent': 'Mozilla/5.0'
-      }
-    });
-    const plans = await plansRes.json();
-    if (!Array.isArray(plans) || plans.length === 0) {
-      throw new Error("Brak aktywnych planów na koncie Respo.");
-    }
-    const currentPlan = plans.find(p => p.current) || plans[0];
-
-    // 3. Pobierz dziennik z posiłkami i nawodnieniem
-    const diaryRes = await fetch(`https://api.centrumrespo.pl/user/v1/plans/${currentPlan.id}/diary`, {
-      headers: {
-        'Cookie': `api.token=${apiToken}`,
-        'Origin': 'https://centrumrespo.pl',
-        'Referer': 'https://centrumrespo.pl/',
-        'User-Agent': 'Mozilla/5.0'
-      }
-    });
-    const diaryData = await diaryRes.json();
-    const todayStr = new Date().toISOString().split('T')[0];
-    const todayDiary = diaryData.diary && diaryData.diary[todayStr];
-
-    let targetDiary = todayDiary;
-    if (!targetDiary && diaryData.diary) {
-      const dates = Object.keys(diaryData.diary).sort();
-      if (dates.length > 0) {
-        const lastDate = dates[dates.length - 1];
-        console.log(`[Respo Sync] Brak wpisu dla ${todayStr}, pobieram ostatni dostępny dzień: ${lastDate}`);
-        targetDiary = diaryData.diary[lastDate];
-      }
-    }
-
-    if (!targetDiary) {
-      console.log(`[Respo Sync] Brak wpisów w dzienniku Respo dla ${todayStr}`);
-      const db = readDB();
-      const activeUser = db.activeUser || 'husband';
-      const profile = db.profiles[activeUser] || {};
-      const meals = (db.meals && db.meals[activeUser] && db.meals[activeUser][todayStr]) || [];
-      const hydration = (profile.hydration && profile.hydration[todayStr]) || { totalMl: 2660, targetMl: 2800, drinks: [] };
-      return { success: true, fromCache: true, hydration, meals };
-    }
-
-    // 4. Oblicz nawodnienie
-    const drinks = targetDiary.hdr || [];
-    const waterConsumed = drinks.reduce((sum, d) => sum + (d.v || 0), 0);
-    const waterTarget = (targetDiary.toConsume && targetDiary.toConsume.water) || 2800;
-
-    // 5. Zmapuj posiłki Respo
-    const mealTypes = ["Śniadanie", "II Śniadanie", "Obiad", "Przekąska", "Kolacja"];
-    const mappedMeals = (targetDiary.meals || []).map((rm, idx) => ({
-      name: rm.n || `Posiłek ${idx + 1}`,
-      type: mealTypes[idx] || "Posiłek",
-      kcal: rm.cal || 500,
-      protein: rm.p || 35,
-      carbs: rm.c || 50,
-      fat: rm.f || 15,
-      eaten: rm.e || false,
-      time: rm.eatenAt || (rm.e ? "12:00" : null),
-      recipe: (rm.ig && rm.ig.map(i => `${i.n}: ${i.q || ''} ${i.u || ''}`).join(', ')) || ''
-    }));
-
-    // Zapisz w bazie data.json
-    const db = readDB();
-    if (!db.meals) db.meals = {};
-    if (!db.meals.husband) db.meals.husband = {};
-    db.meals.husband[todayStr] = mappedMeals;
-
-    if (!db.profiles.husband.hydration) db.profiles.husband.hydration = {};
-    db.profiles.husband.hydration[todayStr] = {
-      totalMl: waterConsumed,
-      targetMl: waterTarget,
-      drinks: drinks.map(d => ({
-        name: d.n || 'Napój',
-        amount: d.v || 250,
-        time: d.t || '12:00'
-      }))
-    };
-
-    db.profiles.husband.respoSync = {
-      lastSync: new Date().toISOString(),
-      planName: currentPlan.name || "Męska Budowa",
-      cpm: currentPlan.cpm || 2912,
-      targetSteps: 10000
-    };
-
-    db.profiles.husband.respoSessionExpired = false;
-    writeDB(db);
-    console.log(`[Respo Sync] Pomyślnie zsynchronizowano z Respo. Woda: ${waterConsumed} ml, Posiłki: ${mappedMeals.length}`);
-
-    return {
-      success: true,
+      liveData: false,
       sessionExpired: false,
-      date: todayStr,
-      hydration: { consumed: waterConsumed, target: waterTarget, drinks },
-      meals: mappedMeals,
-      respoSync: db.profiles.husband.respoSync
-    };
-  } catch (err) {
-    console.error("[Respo Sync] Błąd synchronizacji (używam bufora):", err.message);
-    const db = readDB();
-    const activeUser = db.activeUser || 'husband';
-    const profile = db.profiles[activeUser] || {};
-    const todayStr = new Date().toISOString().split('T')[0];
-    const meals = (db.meals && db.meals[activeUser] && db.meals[activeUser][todayStr]) || [];
-    const hydration = (profile.hydration && profile.hydration[todayStr]) || { totalMl: 2660, targetMl: 2800, drinks: [] };
-    
-    // Oznacz wygaśnięcie sesji, jeśli błąd dotyczy autoryzacji / przekierowania
-    if (err.message && (err.message.includes('token') || err.message.includes('302') || err.message.includes('autoryz'))) {
-      if (!profile.respoSessionExpired) {
-        profile.respoSessionExpired = true;
-        writeDB(db);
-      }
-    }
-
-    return {
-      success: true,
-      fromCache: true,
-      sessionExpired: !!profile.respoSessionExpired,
       warning: "Załadowano jadłospis z bazy podręcznej.",
       hydration,
       meals,
