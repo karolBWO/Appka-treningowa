@@ -1538,10 +1538,23 @@ async function syncRespoData() {
     const { currentPlan, diaryData } = result;
     const targetDiary = (diaryData.diary && diaryData.diary[todayStr]) || {};
 
-    // Mapuj nawodnienie
-    const waterConsumed = (targetDiary.consumed && targetDiary.consumed.water) || 0;
+    // Mapuj nawodnienie z listy zarejestrowanych napojów (hdr)
+    const rawDrinks = targetDiary.hdr || [];
+    const mappedDrinks = rawDrinks.map(d => {
+      let displayName = d.name || 'Woda';
+      if (displayName === 'Global.water') displayName = 'Woda';
+      return {
+        name: displayName,
+        amount: d.v || 250,
+        volume: d.v || 250,
+        time: d.m || (d.addedTimestamp ? d.addedTimestamp.substring(11, 16) : '12:00')
+      };
+    });
+
+    const hdrSum = mappedDrinks.reduce((sum, d) => sum + d.amount, 0);
+    const consumedSum = (targetDiary.consumed && typeof targetDiary.consumed.water === 'number') ? targetDiary.consumed.water : 0;
+    const waterConsumed = Math.max(hdrSum, consumedSum);
     const waterTarget = (targetDiary.toConsume && targetDiary.toConsume.water) || 2800;
-    const amountsOfWater = (targetDiary.consumed && targetDiary.consumed.amountsOfWater) || [];
 
     // Mapuj posiłki
     const mealTypes = ["Śniadanie", "II Śniadanie", "Obiad", "Przekąska", "Kolacja"];
@@ -1570,11 +1583,7 @@ async function syncRespoData() {
     profile.hydration[todayStr] = {
       totalMl: waterConsumed,
       targetMl: waterTarget,
-      drinks: amountsOfWater.map(w => ({
-        name: 'Woda',
-        amount: w,
-        time: 'W ciągu dnia'
-      }))
+      drinks: mappedDrinks
     };
 
     profile.respoSync = {

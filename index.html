@@ -337,18 +337,18 @@
           <div class="flex items-center justify-between">
             <span class="text-xs text-blue-300 font-bold flex items-center gap-1">💧 Woda (z aplikacji)</span>
             <span class="text-sm font-black font-mono text-blue-400" id="respo-water-val">
-              2 660 ml <span class="text-xs font-normal text-slate-400">/ 2.8 L</span>
+              1 330 ml <span class="text-xs font-normal text-slate-400">/ 2.8 L</span>
             </span>
           </div>
           <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden">
-            <div id="respo-water-bar" class="h-full bg-blue-500 rounded-full transition-all duration-500" style="width: 95%"></div>
+            <div id="respo-water-bar" class="h-full bg-blue-500 rounded-full transition-all duration-500" style="width: 48%"></div>
           </div>
           <div class="text-[11px] text-slate-400 flex justify-between pt-0.5">
-            <span id="respo-water-pct">Postęp: 95%</span>
-            <span class="text-emerald-400 font-bold">Cel prawie osiągnięty!</span>
+            <span id="respo-water-pct">Postęp: 48%</span>
+            <span id="respo-water-status" class="text-blue-400 font-medium">Pozostało: 1 470 ml</span>
           </div>
           <div class="text-[10px] text-slate-500 italic pt-1 line-clamp-2 leading-tight" id="respo-drinks-history">
-            Woda 500ml, Woda 500ml, Yerba Mate 330ml, Yerba Mate 330ml, Woda 500ml...
+            Yerba 330ml (11:18), Woda 500ml (11:18), Woda 500ml (11:18)
           </div>
         </div>
 
@@ -924,17 +924,31 @@
 
     function updateRespoHydrationUI(h) {
       if (!h) return;
-      const total = h.totalMl || 2660;
-      const target = h.targetMl || 2800;
+      const total = typeof h.totalMl === 'number' ? h.totalMl : (typeof h.consumed === 'number' ? h.consumed : (typeof h.waterConsumed === 'number' ? h.waterConsumed : 0));
+      const target = h.targetMl || h.waterTarget || 2800;
       const pct = Math.min(Math.round((total / target) * 100), 100);
+      const remaining = Math.max(0, target - total);
 
       document.getElementById('respo-water-val').innerHTML = `${total.toLocaleString('pl-PL')} ml <span class="text-xs font-normal text-slate-400">/ ${(target/1000).toFixed(1)} L</span>`;
       document.getElementById('respo-water-bar').style.width = `${pct}%`;
       document.getElementById('respo-water-pct').innerText = `Postęp: ${pct}%`;
 
+      const statusEl = document.getElementById('respo-water-status');
+      if (statusEl) {
+        if (remaining === 0) {
+          statusEl.innerText = "Cel osiągnięty! 🎯";
+          statusEl.className = "text-emerald-400 font-bold";
+        } else {
+          statusEl.innerText = `Pozostało: ${remaining.toLocaleString('pl-PL')} ml`;
+          statusEl.className = "text-blue-400 font-medium";
+        }
+      }
+
       if (h.drinks && h.drinks.length > 0) {
-        const historyText = h.drinks.map(d => `${d.name} ${d.volume}ml (${d.time ? d.time.substring(0, 5) : ''})`).join(', ');
+        const historyText = h.drinks.map(d => `${d.name} ${d.amount || d.volume || 250}ml${d.time ? ' (' + d.time.substring(0, 5) + ')' : ''}`).join(', ');
         document.getElementById('respo-drinks-history').innerText = historyText;
+      } else {
+        document.getElementById('respo-drinks-history').innerText = "Brak zarejestrowanych napojów na dziś";
       }
     }
 
