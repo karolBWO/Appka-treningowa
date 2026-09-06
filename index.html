@@ -40,7 +40,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 leading-tight">
             <span class="font-bold text-white text-sm truncate">Karol</span>
-            <span class="text-[9px] uppercase font-bold tracking-wider bg-emerald-500/20 text-emerald-400 px-1.5 py-0.5 rounded border border-emerald-500/30 shrink-0">v2.5 Live</span>
+            <span class="text-[9px] uppercase font-bold tracking-wider bg-emerald-500/20 text-emerald-400 px-1.5 py-0.5 rounded border border-emerald-500/30 shrink-0">v2.6 Live</span>
           </div>
           <div class="text-[11px] text-slate-400 truncate" id="current-date-display">
             Wczytywanie daty...
@@ -445,92 +445,42 @@
         </button>
       </div>
 
-      <!-- Wyświetlacz Wagi i Powtórzeń (Bezpośrednie pole edycji + przyciski) -->
+      <!-- Wyświetlacz Wagi i Powtórzeń (Bezpośrednie pole edycji) -->
       <div class="grid grid-cols-2 gap-3">
         <!-- CIĘŻAR ROBOCZY -->
-        <div class="bg-slate-950 p-3.5 rounded-2xl border border-slate-800 text-center">
-          <div class="flex items-center justify-between mb-1.5 px-0.5">
-            <span class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Ciężar Roboczy</span>
-            <button type="button" onclick="promptWeight()" class="text-[11px] text-amber-400 hover:text-amber-300 font-black bg-amber-500/15 hover:bg-amber-500/25 px-2 py-0.5 rounded-lg border border-amber-500/30 active:scale-95 transition-all flex items-center gap-1">
-              ✏️ Wpisz
-            </button>
-          </div>
+        <div class="bg-slate-950 p-3 rounded-2xl border border-slate-800 text-center">
+          <label for="modal-weight-input" class="text-[10px] uppercase font-bold text-slate-400 tracking-wider block mb-1.5 cursor-pointer">Ciężar Roboczy</label>
           <div class="relative">
             <input 
               type="text" 
               inputmode="decimal"
               id="modal-weight-input" 
-              class="w-full h-13 bg-slate-900 border-2 border-slate-700 focus:border-amber-400 focus:bg-slate-900/90 text-center text-3xl font-black text-white font-mono rounded-xl outline-none px-3 transition-colors shadow-inner"
-              onfocus="setKeypadTarget('weight')"
+              class="w-full h-14 bg-slate-900 border-2 border-slate-700 focus:border-amber-400 focus:bg-slate-900 text-center text-3xl sm:text-4xl font-black text-white font-mono rounded-xl outline-none px-3 transition-colors shadow-inner"
               oninput="onModalWeightInput(this.value)"
               onblur="onModalWeightBlur(this)"
               placeholder="0"
               autocomplete="off"
             >
-            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-black text-amber-400 pointer-events-none select-none">kg</span>
+            <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-black text-amber-400 pointer-events-none select-none">kg</span>
           </div>
-          <div class="text-[9px] text-slate-400 font-medium mt-1">kliknij pole lub „✏️ Wpisz”</div>
         </div>
 
         <!-- POWTÓRZENIA -->
-        <div class="bg-slate-950 p-3.5 rounded-2xl border border-slate-800 text-center">
-          <div class="flex items-center justify-between mb-1.5 px-0.5">
-            <span class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Powtórzenia</span>
-            <button type="button" onclick="promptReps()" class="text-[11px] text-blue-400 hover:text-blue-300 font-black bg-blue-500/15 hover:bg-blue-500/25 px-2 py-0.5 rounded-lg border border-blue-500/30 active:scale-95 transition-all flex items-center gap-1">
-              ✏️ Wpisz
-            </button>
-          </div>
+        <div class="bg-slate-950 p-3 rounded-2xl border border-slate-800 text-center">
+          <label for="modal-reps-input" class="text-[10px] uppercase font-bold text-slate-400 tracking-wider block mb-1.5 cursor-pointer">Powtórzenia</label>
           <div class="relative">
             <input 
               type="text" 
               inputmode="numeric"
               id="modal-reps-input" 
-              class="w-full h-13 bg-slate-900 border-2 border-slate-700 focus:border-blue-400 focus:bg-slate-900/90 text-center text-3xl font-black text-white font-mono rounded-xl outline-none px-3 transition-colors shadow-inner"
-              onfocus="setKeypadTarget('reps')"
+              class="w-full h-14 bg-slate-900 border-2 border-slate-700 focus:border-blue-400 focus:bg-slate-900 text-center text-3xl sm:text-4xl font-black text-white font-mono rounded-xl outline-none px-3 transition-colors shadow-inner"
               oninput="onModalRepsInput(this.value)"
               onblur="onModalRepsBlur(this)"
               placeholder="0"
               autocomplete="off"
             >
-            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-black text-blue-400 pointer-events-none select-none">powt.</span>
+            <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-black text-blue-400 pointer-events-none select-none">powt.</span>
           </div>
-          <div class="text-[9px] text-slate-400 font-medium mt-1">kliknij pole lub „✏️ Wpisz”</div>
-        </div>
-      </div>
-
-      <!-- Klawiatura ekranowa toggle & pad -->
-      <div class="flex items-center justify-between pt-0.5">
-        <button type="button" onclick="toggleKeypad()" id="keypad-toggle-btn" class="text-xs text-slate-400 hover:text-amber-400 flex items-center gap-1.5 font-bold py-1 transition-colors">
-          <span class="material-symbols-outlined text-sm">dialpad</span>
-          <span id="keypad-toggle-text">🔢 Otwórz klawiaturę na ekranie (0-9)</span>
-        </button>
-      </div>
-
-      <!-- KLAWIATURA EKRANOWA (0-9 pod kciuk) -->
-      <div id="modal-keypad" class="hidden bg-slate-950 p-2.5 rounded-2xl border border-slate-800 space-y-2">
-        <div class="flex items-center justify-between px-1 text-[10px] uppercase font-bold text-slate-400">
-          <span>Wpisujesz do: <strong id="keypad-target-name" class="text-amber-400 font-black">Ciężar Roboczy (kg)</strong></span>
-          <div class="flex gap-1">
-            <button type="button" onclick="setKeypadTarget('weight')" id="kp-btn-target-weight" class="px-2.5 py-0.5 rounded text-[10px] font-black bg-amber-500 text-slate-950 transition-all">kg</button>
-            <button type="button" onclick="setKeypadTarget('reps')" id="kp-btn-target-reps" class="px-2.5 py-0.5 rounded text-[10px] font-black bg-slate-800 text-slate-300 transition-all">powt.</button>
-          </div>
-        </div>
-        <div class="grid grid-cols-3 gap-1.5 font-mono">
-          <button type="button" onclick="keypadPress('1')" class="h-11 bg-slate-900 border border-slate-800 hover:bg-slate-800 active:bg-slate-700 text-white font-black text-lg rounded-xl transition-all">1</button>
-          <button type="button" onclick="keypadPress('2')" class="h-11 bg-slate-900 border border-slate-800 hover:bg-slate-800 active:bg-slate-700 text-white font-black text-lg rounded-xl transition-all">2</button>
-          <button type="button" onclick="keypadPress('3')" class="h-11 bg-slate-900 border border-slate-800 hover:bg-slate-800 active:bg-slate-700 text-white font-black text-lg rounded-xl transition-all">3</button>
-          
-          <button type="button" onclick="keypadPress('4')" class="h-11 bg-slate-900 border border-slate-800 hover:bg-slate-800 active:bg-slate-700 text-white font-black text-lg rounded-xl transition-all">4</button>
-          <button type="button" onclick="keypadPress('5')" class="h-11 bg-slate-900 border border-slate-800 hover:bg-slate-800 active:bg-slate-700 text-white font-black text-lg rounded-xl transition-all">5</button>
-          <button type="button" onclick="keypadPress('6')" class="h-11 bg-slate-900 border border-slate-800 hover:bg-slate-800 active:bg-slate-700 text-white font-black text-lg rounded-xl transition-all">6</button>
-          
-          <button type="button" onclick="keypadPress('7')" class="h-11 bg-slate-900 border border-slate-800 hover:bg-slate-800 active:bg-slate-700 text-white font-black text-lg rounded-xl transition-all">7</button>
-          <button type="button" onclick="keypadPress('8')" class="h-11 bg-slate-900 border border-slate-800 hover:bg-slate-800 active:bg-slate-700 text-white font-black text-lg rounded-xl transition-all">8</button>
-          <button type="button" onclick="keypadPress('9')" class="h-11 bg-slate-900 border border-slate-800 hover:bg-slate-800 active:bg-slate-700 text-white font-black text-lg rounded-xl transition-all">9</button>
-          
-          <button type="button" onclick="keypadPress('.')" class="h-11 bg-slate-900 border border-slate-800 hover:bg-slate-800 active:bg-slate-700 text-amber-400 font-black text-lg rounded-xl transition-all">.</button>
-          <button type="button" onclick="keypadPress('0')" class="h-11 bg-slate-900 border border-slate-800 hover:bg-slate-800 active:bg-slate-700 text-white font-black text-lg rounded-xl transition-all">0</button>
-          <button type="button" onclick="keypadBackspace()" class="h-11 bg-rose-950/40 border border-rose-900/40 hover:bg-rose-900/60 active:bg-rose-900 text-rose-300 font-black text-base rounded-xl transition-all">⌫</button>
         </div>
       </div>
 
@@ -868,19 +818,31 @@
       `;
       container.appendChild(overallProgress);
 
+      // Wyznaczenie JEDNEJ bieżącej serii ("TERAZ") dla całego treningu (sekwencyjnie: ćwiczenie 1, potem ćwiczenie 2...)
+      let currentExerciseId = null;
+      let currentSetIdx = -1;
+      for (const ex of plan.exercises) {
+        const exSets = workoutState[ex.id] || [];
+        const undoneIdx = exSets.findIndex(s => !s.done);
+        if (undoneIdx !== -1) {
+          currentExerciseId = ex.id;
+          currentSetIdx = undoneIdx;
+          break; // Znaleziono pierwszą niewykonaną serię w kolejności treningu
+        }
+      }
+
       plan.exercises.forEach((ex, exIdx) => {
         const exSets = workoutState[ex.id] || [];
         const card = document.createElement('div');
         card.className = "bg-slate-950 border border-slate-800/90 rounded-2xl p-3.5 sm:p-4 space-y-3";
 
-        const firstUndoneIdx = exSets.findIndex(s => !s.done);
         const doneCount = exSets.filter(s => s.done).length;
         const allDone = doneCount === exSets.length && exSets.length > 0;
 
         let setsHtml = '';
         exSets.forEach((set, setIdx) => {
           const isDone = set.done;
-          const isCurrent = !isDone && (setIdx === firstUndoneIdx);
+          const isCurrent = (ex.id === currentExerciseId && setIdx === currentSetIdx);
 
           let cardStyle = "";
           let badgeHtml = "";
@@ -975,87 +937,11 @@
         }
       }
 
-      keypadResetOnNextDigit = true;
-      setKeypadTarget('weight');
       document.getElementById('set-editor-modal').classList.remove('hidden');
     }
 
     function closeSetEditor() {
       document.getElementById('set-editor-modal').classList.add('hidden');
-    }
-
-    let keypadTarget = 'weight'; // 'weight' or 'reps'
-    let keypadResetOnNextDigit = true;
-
-    function toggleKeypad() {
-      const kp = document.getElementById('modal-keypad');
-      const txt = document.getElementById('keypad-toggle-text');
-      if (kp.classList.contains('hidden')) {
-        kp.classList.remove('hidden');
-        txt.innerText = '✕ Ukryj klawiaturę na ekranie';
-        keypadResetOnNextDigit = true;
-      } else {
-        kp.classList.add('hidden');
-        txt.innerText = '🔢 Otwórz klawiaturę na ekranie (0-9)';
-      }
-    }
-
-    function setKeypadTarget(target) {
-      keypadTarget = target;
-      keypadResetOnNextDigit = true;
-      const nameEl = document.getElementById('keypad-target-name');
-      const wBtn = document.getElementById('kp-btn-target-weight');
-      const rBtn = document.getElementById('kp-btn-target-reps');
-      if (target === 'weight') {
-        if (nameEl) {
-          nameEl.innerText = 'Ciężar Roboczy (kg)';
-          nameEl.className = 'text-amber-400 font-black';
-        }
-        if (wBtn) wBtn.className = 'px-2.5 py-0.5 rounded text-[10px] font-black bg-amber-500 text-slate-950 transition-all';
-        if (rBtn) rBtn.className = 'px-2.5 py-0.5 rounded text-[10px] font-black bg-slate-800 text-slate-300 transition-all';
-      } else {
-        if (nameEl) {
-          nameEl.innerText = 'Powtórzenia';
-          nameEl.className = 'text-blue-400 font-black';
-        }
-        if (wBtn) wBtn.className = 'px-2.5 py-0.5 rounded text-[10px] font-black bg-slate-800 text-slate-300 transition-all';
-        if (rBtn) rBtn.className = 'px-2.5 py-0.5 rounded text-[10px] font-black bg-blue-500 text-white transition-all';
-      }
-    }
-
-    function keypadPress(char) {
-      const input = document.getElementById(keypadTarget === 'weight' ? 'modal-weight-input' : 'modal-reps-input');
-      if (!input) return;
-
-      if (keypadResetOnNextDigit) {
-        input.value = '';
-        keypadResetOnNextDigit = false;
-      }
-
-      if (char === '.') {
-        if (keypadTarget === 'reps') return;
-        if (input.value.includes('.') || input.value.includes(',')) return;
-        if (input.value === '') input.value = '0';
-      }
-
-      input.value += char;
-
-      if (keypadTarget === 'weight') {
-        onModalWeightInput(input.value);
-      } else {
-        onModalRepsInput(input.value);
-      }
-    }
-
-    function keypadBackspace() {
-      const input = document.getElementById(keypadTarget === 'weight' ? 'modal-weight-input' : 'modal-reps-input');
-      if (!input) return;
-      input.value = input.value.slice(0, -1);
-      if (keypadTarget === 'weight') {
-        onModalWeightInput(input.value || '0');
-      } else {
-        onModalRepsInput(input.value || '1');
-      }
     }
 
     function promptWeight() {
@@ -1122,13 +1008,11 @@
 
     function modifyModalWeight(delta) {
       modalWeight = Math.max(0, Math.round((modalWeight + delta) * 10) / 10);
-      keypadResetOnNextDigit = true;
       updateModalDisplay();
     }
 
     function modifyModalReps(delta) {
       modalReps = Math.max(1, modalReps + delta);
-      keypadResetOnNextDigit = true;
       updateModalDisplay();
     }
 
