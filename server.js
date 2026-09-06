@@ -1315,12 +1315,13 @@ app.get('/api/ai/holistic-coach', async (req, res) => {
         // ==========================================
         prompt = `Jesteś ekspertem fizjologii wysiłku i odnowy biologicznej (AI Recovery Specialist) dla Karola.
 Oto profil i aktualny stan organizmu Karola:
-- DZIEŃ TYGODNIA: ${currentDayName} - TO JEST PLANOWY DZIEŃ NIETRENINGOWY (REGENERACYJNY).
-- KAROL DZIŚ NIE TRENUJE. Nie doradzaj żadnych ćwiczeń na siłowni, powtórzeń, ciężarów ani RPE.
-- NAJBLIŻSZY TRENING SIŁOWY ODBĘDZIE SIĘ W: ${nextTrainingDay.toUpperCase()}.
-- CEL NA DZIŚ: „Naprawić” ciało i układ nerwowy (CNS), naładować Body Battery do 90-100%, unormować HRV i zgromadzić maksymalną energię na kolejną sesję treningową w ${nextTrainingDay}.
+- DZISIAJ JEST: ${currentDayName}.
+- HARMONOGRAM TYGODNIOWY: Karol trenuje siłowo 4 razy w tygodniu: w Poniedziałki, Wtorki, Czwartki i Piątki. Dni wolne: Środy, Soboty i Niedziele.
+- DZISIEJSZY STATUS: ${currentDayName.toUpperCase()} TO PLANOWY DZIEŃ WOLNY (REGENERACJA). Karol dzisiaj NIE TRENUJE na siłowni.
+- NAJBLIŻSZY TRENING: ${nextTrainingDay.toUpperCase()}.
+- CEL NA DZIŚ (${currentDayName}): 100% biologiczna odnowa układu nerwowego (CNS), ładowanie Body Battery przed treningiem w ${nextTrainingDay}, wyciszenie, nawodnienie i regeneracyjny sen.
 
-DANE BIOMETRYCZNE I ŻYWIENIOWE:
+DANE BIOMETRYCZNE I ŻYWIENIOWE NA DZIŚ:
 - Sen z nocy: ${sleepHrs}h (faza głęboka: ${garmin.deepMinutes || 82}m, płytka: ${garmin.lightMinutes || 300}m, REM: ${garmin.remMinutes || 57}m, ocena: ${garmin.sleepScore || 80}/100)
 - Tętno spoczynkowe: ${rhr} bpm
 - Body Battery: ${bodyBattery}/100
@@ -1329,12 +1330,14 @@ DANE BIOMETRYCZNE I ŻYWIENIOWE:
 - Posiłki z Respo: ${eatenKcal} kcal / ${targetKcal} kcal
 - Poziom gotowości OUN: ${readiness}%
 
-ZADANIE:
-Wydaj zwięzłą (maksymalnie 2-3 zdania), precyzyjną poradę regeneracyjną na dzisiejszy dzień wolny:
-1. Odnieś się do obecnego stanu zmęczenia/regeneracji (HRV, Body Battery) i wskaż co zrobić dzisiaj, aby aktywować układ przywspółczulny i obniżyć napięcie nerwowe (np. spokojny spacer tlenowy w strefie 1, drzemka, techniki oddechowe, unikanie stresu).
-2. Podaj konkretną wskazówkę dietetyczno-nawodnieniową z Respo na dziś (ile wody jeszcze dopić, jakie składniki/posiłki wesprą odbudowę tkanek i glikogenu przed ${nextTrainingDay}).
-3. Wieczorna wskazówka na głęboki sen, by obudzić się z maksymalnym poziomem energii (Body Battery blisko 100).
-Pisz bezpośrednio do Karola po polsku, w tonie motywującego specjalisty od regeneracji. Bez zbędnych wstępów.`;
+ZASADY ODPOWIEDZI (BARDZO WAŻNE):
+- NIE MYL DNI TYGODNIA. Pamiętaj: dzisiaj jest ${currentDayName}. Kolejny trening siłowy odbędzie się dopiero w ${nextTrainingDay}.
+- Nie sugeruj żadnych serii, powtórzeń ani ćwiczeń siłowych na dzisiaj.
+- Wydaj zwięzłą (maksymalnie 2-3 zdania) poradę na DZIŚ (${currentDayName}):
+  1. Jak aktywować układ przywspółczulny i obniżyć kortyzol (np. spacer tlenowy, odpoczynek).
+  2. Wskazówka żywieniowo-nawodnieniowa z Respo (uzupełnienie glikogenu i wody przed ${nextTrainingDay}).
+  3. Wieczorne wyciszenie na głęboki sen.
+Pisz bezpośrednio do Karola po polsku. Zwięźle, konkretnie, bez zbędnych wstępów.`;
 
       } else {
         // ==========================================
@@ -1342,16 +1345,17 @@ Pisz bezpośrednio do Karola po polsku, w tonie motywującego specjalisty od reg
         // ==========================================
         prompt = `Jesteś elitarnym trenerem przygotowania motorycznego (AI Performance Coach) dla Karola.
 Oto dzisiejsze dane i plan:
-- DZIEŃ TYGODNIA: ${currentDayName} - PLANOWY DZIEŃ TRENINGU SIŁOWEGO.
-- ZAPLANOWANA PORA TRENINGU: ${timeSlotLabel} (${timeSlot === 'morning' ? 'trening poranny o 6:00' : 'trening popołudniowo-wieczorny po 16:00 / 17:00'}).
+- DZISIAJ JEST: ${currentDayName} - PLANOWY DZIEŃ TRENINGU SIŁOWEGO.
+- ZAPLANOWANA PORA TRENINGU NA DZIŚ: ${timeSlotLabel} (${timeSlot === 'morning' ? 'trening poranny o 6:00' : 'trening popołudniowo-wieczorny po 16:00 / 17:00'}).
 - BIOMETRIA: Sen: ${sleepHrs}h, RHR: ${rhr} bpm, Body Battery: ${bodyBattery}/100, HRV: ${hrvStatus}, Gotowość CNS: ${readiness}%.
 - DIETA RESPO: Woda: ${waterMl} ml / 2800 ml, Posiłki: ${eatenKcal} kcal / ${targetKcal} kcal.
 
-ZADANIE:
-Wydaj zwięzłą (maksymalnie 2-3 zdania), precyzyjną poradę treningową:
-1. Zalecenie pod kątem pory (${timeSlotLabel}): jeśli rano o 6:00 (aktywacja OUN po nocy, szybka woda z elektrolitami); jeśli wieczorem o 17:00 (wykorzystanie glikogenu z posiłków Respo, zarządzanie zmęczeniem po pracy).
-2. Zalecenie obciążeniowe: progresywne przeciążenie (+kg/powtórzenia) czy autoregulacja RPE 7-8 z zapasem RIR na podstawie HRV i Body Battery.
-3. Wskazówka żywieniowo-nawodnieniowa okołotreningowa z Respo.
+ZASADY ODPOWIEDZI (BARDZO WAŻNE):
+- Pamiętaj: dzisiaj jest ${currentDayName} i dziś wykonujemy trening. Nie myl dni tygodnia.
+- Wydaj zwięzłą (maksymalnie 2-3 zdania), precyzyjną poradę treningową na DZIŚ:
+  1. Zalecenie pod kątem pory (${timeSlotLabel}): aktywacja przed sesją lub zarządzanie zmęczeniem popołudniowym.
+  2. Zalecenie obciążeniowe: progresywne przeciążenie (+kg/powtórzenia) czy autoregulacja RPE na podstawie HRV i Body Battery.
+  3. Wskazówka żywieniowo-nawodnieniowa okołotreningowa z Respo.
 Pisz bezpośrednio do Karola po polsku, konkretnie i zwięźle. Bez zbędnych wstępów.`;
       }
 

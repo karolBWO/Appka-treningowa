@@ -43,7 +43,7 @@
             <span class="text-[9px] uppercase font-bold tracking-wider bg-emerald-500/20 text-emerald-400 px-1.5 py-0.5 rounded border border-emerald-500/30 shrink-0">Live OS</span>
           </div>
           <div class="text-[11px] text-slate-400 truncate" id="current-date-display">
-            Sobota, 5 Września • Dzień Treningowy
+            Wczytywanie daty...
           </div>
         </div>
       </div>
@@ -62,13 +62,10 @@
           </span>
         </div>
 
-        <!-- Push Notifications Toggle & Test -->
+        <!-- Push Notifications Toggle -->
         <button id="btn-push-toggle" onclick="togglePushNotifications()" class="px-2.5 sm:px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 hover:bg-slate-800 active:scale-95 text-xs font-semibold text-slate-300 flex items-center gap-1.5 transition-all" title="Powiadomienia PWA">
           <span class="material-symbols-outlined text-sm text-amber-400" id="push-icon">notifications</span>
           <span id="push-btn-text" class="hidden sm:inline">Powiadomienia</span>
-        </button>
-        <button id="btn-test-push" onclick="sendTestPush()" class="hidden p-2 rounded-xl bg-slate-900 border border-slate-800 hover:bg-slate-800 active:scale-95 text-xs font-semibold text-slate-400 hover:text-white transition-all" title="Wyślij testowe powiadomienie">
-          <span class="material-symbols-outlined text-sm">send</span>
         </button>
 
         <button onclick="refreshAll()" class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 hover:bg-slate-800 active:scale-95 text-slate-300 transition-all shadow-sm" title="Odśwież dane">
@@ -104,72 +101,6 @@
   <!-- GŁÓWNA ZAWARTOŚĆ -->
   <main class="max-w-6xl mx-auto px-3.5 sm:px-6 pt-4 sm:pt-6">
 
-    <!-- ======================================================== -->
-    <!-- AI HOLISTIC COACH BANNER (Mobile-First, Stacked, No Overflow) -->
-    <!-- ======================================================== -->
-    <section class="mb-5 bg-gradient-to-br from-slate-900 via-indigo-950/50 to-slate-900 border border-indigo-500/40 rounded-3xl p-4 sm:p-5 shadow-xl">
-      <div class="flex flex-col gap-3.5">
-        
-        <!-- Header row: Icon, title, badges -->
-        <div class="flex items-center justify-between gap-2 flex-wrap">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-10 h-10 rounded-2xl bg-indigo-600/30 border border-indigo-500/40 flex items-center justify-center text-xl shrink-0 shadow-inner">
-              🧠
-            </div>
-            <div>
-              <div class="text-[10px] font-black uppercase tracking-wider text-indigo-400">Gemini AI Performance Coach</div>
-              <div class="text-xs text-slate-300 font-medium" id="coach-title-sub">Analiza regeneracji i gotowości OUN</div>
-            </div>
-          </div>
-
-          <!-- Readiness and Body Battery Badges -->
-          <div class="flex items-center gap-2 shrink-0">
-            <div class="bg-slate-950/80 border border-slate-800 px-3 py-1.5 rounded-xl text-center">
-              <div class="text-xs text-slate-400 font-bold uppercase tracking-wider text-[9px]">Gotowość OUN</div>
-              <div class="text-lg font-black text-emerald-400 leading-none mt-0.5" id="ai-readiness-score">85%</div>
-            </div>
-            <div class="bg-slate-950/80 border border-slate-800 px-3 py-1.5 rounded-xl text-center">
-              <div class="text-xs text-slate-400 font-bold uppercase tracking-wider text-[9px]">Body Battery</div>
-              <div class="text-lg font-black text-emerald-400 leading-none mt-0.5" id="ai-bb-val">72</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Harmonogram i Wybór Pory Treningu (widoczne tylko w dni treningowe) -->
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-indigo-500/20 text-xs">
-          <div class="flex items-center gap-1.5 min-w-0">
-            <span class="text-sm">📅</span>
-            <div class="text-[11px] text-slate-300 truncate">
-              <span id="coach-day-badge" class="font-bold text-amber-400">Sobota (Dzień Regeneracji)</span>
-              <span id="coach-schedule-sub" class="text-slate-500 hidden sm:inline">• Kolejny trening: Poniedziałek</span>
-            </div>
-          </div>
-
-          <div id="coach-time-switcher" class="flex items-center gap-1 bg-slate-950/80 p-1 rounded-xl border border-slate-800 text-[11px] shrink-0">
-            <span class="text-slate-400 text-[10px] px-1.5 font-medium">Pora sesji:</span>
-            <button onclick="setCoachTimeSlot('morning')" id="btn-slot-morning" class="px-2.5 py-1 rounded-lg transition-all text-slate-400 hover:text-white">
-              🌅 6:00
-            </button>
-            <button onclick="setCoachTimeSlot('evening')" id="btn-slot-evening" class="px-2.5 py-1 rounded-lg transition-all bg-indigo-600 text-white font-bold shadow-sm">
-              🌆 17:00
-            </button>
-          </div>
-        </div>
-
-        <!-- Coach recommendation text (Full width, clear line height) -->
-        <div class="bg-slate-950/50 border border-indigo-500/20 rounded-2xl p-3 sm:p-4 min-h-[85px] flex flex-col justify-center">
-          <div class="text-xs sm:text-sm font-semibold text-indigo-300 leading-relaxed flex items-center gap-2" id="ai-coach-heading">
-            <span class="material-symbols-outlined text-base animate-spin text-indigo-400">sync</span>
-            <span>Generowanie analizy odnowy biologicznej z Gemini AI...</span>
-          </div>
-          <p class="text-[11px] sm:text-xs text-slate-300 pt-2 leading-relaxed border-t border-slate-800/80 mt-2" id="ai-coach-desc">
-            Pasywny odczyt z Twojego telefonu: <strong class="text-blue-300" id="ai-water-text">2 660 ml wody</strong> oraz <strong class="text-amber-300" id="ai-meals-text">1 278 kcal</strong>. Tętno spoczynkowe wynosi <strong class="text-amber-400" id="ai-rhr-text">60 bpm</strong>.
-          </p>
-        </div>
-
-      </div>
-    </section>
-
     <!-- WRAPPER: EITHER SINGLE ACTIVE TAB (MOBILE & DEFAULT) OR 3 COLS (DESKTOP MODE) -->
     <div id="content-grid" class="space-y-6">
 
@@ -177,6 +108,65 @@
       <!-- SEKCJA 1: TRENING SIŁOWY -->
       <!-- ======================================================== -->
       <section id="pane-workout" class="bg-slate-900/90 border border-slate-800 rounded-3xl p-4 sm:p-5 space-y-4 shadow-xl">
+
+        <!-- ======================================================== -->
+        <!-- AI HOLISTIC COACH BANNER (Widoczny TYLKO w sekcji Trening) -->
+        <!-- ======================================================== -->
+        <div class="bg-gradient-to-br from-slate-950 via-indigo-950/40 to-slate-950 border border-indigo-500/30 rounded-2xl p-3.5 sm:p-4 shadow-lg space-y-3 mb-2">
+          <!-- Header row: Icon, title, badges -->
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="w-9 h-9 rounded-xl bg-indigo-600/30 border border-indigo-500/40 flex items-center justify-center text-lg shrink-0 shadow-inner">
+                🧠
+              </div>
+              <div>
+                <div class="text-[9px] font-black uppercase tracking-wider text-indigo-400">Gemini AI Performance Coach</div>
+                <div class="text-[11px] text-slate-300 font-medium" id="coach-title-sub">Analiza regeneracji i gotowości OUN</div>
+              </div>
+            </div>
+
+            <!-- Readiness and Body Battery Badges -->
+            <div class="flex items-center gap-1.5 shrink-0">
+              <div class="bg-slate-950/80 border border-slate-800 px-2.5 py-1 rounded-xl text-center">
+                <div class="text-slate-400 font-bold uppercase tracking-wider text-[8px]">Gotowość OUN</div>
+                <div class="text-base font-black text-emerald-400 leading-none mt-0.5" id="ai-readiness-score">85%</div>
+              </div>
+              <div class="bg-slate-950/80 border border-slate-800 px-2.5 py-1 rounded-xl text-center">
+                <div class="text-slate-400 font-bold uppercase tracking-wider text-[8px]">Body Battery</div>
+                <div class="text-base font-black text-emerald-400 leading-none mt-0.5" id="ai-bb-val">72</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Harmonogram i Wybór Pory Treningu (widoczne tylko w dni treningowe) -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-indigo-500/20 text-xs">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="text-sm">📅</span>
+              <div class="text-[11px] text-slate-300 truncate">
+                <span id="coach-day-badge" class="font-bold text-amber-400">Dzień Regeneracji</span>
+                <span id="coach-schedule-sub" class="text-slate-500 hidden sm:inline">• Kolejny trening: Poniedziałek</span>
+              </div>
+            </div>
+
+            <div id="coach-time-switcher" class="hidden flex items-center gap-1 bg-slate-950/80 p-1 rounded-xl border border-slate-800 text-[11px] shrink-0">
+              <span class="text-slate-400 text-[10px] px-1.5 font-medium">Pora sesji:</span>
+              <button onclick="setCoachTimeSlot('morning')" id="btn-slot-morning" class="px-2.5 py-1 rounded-lg transition-all text-slate-400 hover:text-white">
+                🌅 6:00
+              </button>
+              <button onclick="setCoachTimeSlot('evening')" id="btn-slot-evening" class="px-2.5 py-1 rounded-lg transition-all bg-indigo-600 text-white font-bold shadow-sm">
+                🌆 17:00
+              </button>
+            </div>
+          </div>
+
+          <!-- Coach recommendation text -->
+          <div class="bg-slate-950/50 border border-indigo-500/20 rounded-xl p-3 min-h-[70px] flex flex-col justify-center">
+            <div class="text-xs font-semibold text-indigo-300 leading-relaxed flex items-center gap-2" id="ai-coach-heading">
+              <span class="material-symbols-outlined text-base animate-spin text-indigo-400">sync</span>
+              <span>Generowanie analizy z Gemini AI...</span>
+            </div>
+          </div>
+        </div>
         
         <!-- Header & Plan Switcher -->
         <div class="space-y-3">
@@ -208,12 +198,6 @@
               Dół B
             </button>
           </div>
-        </div>
-
-        <!-- Quick UX tip -->
-        <div class="bg-blue-950/30 border border-blue-500/30 p-2.5 rounded-2xl text-[11px] text-blue-300 flex items-center gap-2">
-          <span class="text-base shrink-0">💡</span>
-          <span>Dotknij serii, aby szybko zmienić ciężar i powtórzenia dużymi kafelkami (min. 50px).</span>
         </div>
 
         <!-- Lista ćwiczeń -->
@@ -538,9 +522,21 @@
     let workoutState = {};
 
     document.addEventListener('DOMContentLoaded', async () => {
+      updateCurrentDateHeader();
       initPushServiceWorker();
       await loadAllAppData();
     });
+
+    function updateCurrentDateHeader() {
+      const now = new Date();
+      const dayOfWeek = now.getDay();
+      const dayNames = ["Niedziela", "Poniedziałek", "Wtorek", "Środa", "Czwartek", "Piątek", "Sobota"];
+      const monthNames = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"];
+      const isTraining = [1, 2, 4, 5].includes(dayOfWeek);
+      const text = `${dayNames[dayOfWeek]}, ${now.getDate()} ${monthNames[now.getMonth()]} • ${isTraining ? 'Dzień Treningowy' : 'Dzień Regeneracji'}`;
+      const el = document.getElementById('current-date-display');
+      if (el) el.innerText = text;
+    }
 
     // Przełączanie zakładek (Mobile & Desktop Tab View)
     function switchTab(tabId) {
@@ -1211,21 +1207,18 @@
     function updatePushButtons(isSubscribed) {
       const btnText = document.getElementById('push-btn-text');
       const pushIcon = document.getElementById('push-icon');
-      const testBtn = document.getElementById('btn-test-push');
       if (isSubscribed) {
         if (btnText) btnText.innerText = 'Aktywne 🔔';
         if (pushIcon) {
           pushIcon.className = 'material-symbols-outlined text-sm text-emerald-400';
           pushIcon.innerText = 'notifications_active';
         }
-        if (testBtn) testBtn.classList.remove('hidden');
       } else {
         if (btnText) btnText.innerText = 'Włącz powiadomienia';
         if (pushIcon) {
           pushIcon.className = 'material-symbols-outlined text-sm text-amber-400';
           pushIcon.innerText = 'notifications';
         }
-        if (testBtn) testBtn.classList.add('hidden');
       }
     }
 
@@ -1280,21 +1273,6 @@
       } catch (err) {
         console.error('Błąd aktywacji push:', err);
         showToast('Błąd aktywacji powiadomień: ' + err.message, true);
-      }
-    }
-
-    async function sendTestPush() {
-      try {
-        showToast('Wysyłam testowe powiadomienie...');
-        const res = await fetch('/api/push/test', { method: 'POST' });
-        const data = await res.json();
-        if (data.success) {
-          showToast('✉️ Test wysłany! Sprawdź telefon.');
-        } else {
-          showToast('Błąd wysyłki: ' + (data.message || data.error || 'Brak subskrypcji'), true);
-        }
-      } catch (e) {
-        showToast('Błąd połączenia z serwerem testu', true);
       }
     }
   </script>
