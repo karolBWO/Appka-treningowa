@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Health & Training OS - Zaktualizowany Prototyp</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    .phone-frame {
+      max-width: 420px;
+      height: 870px;
+      border: 12px solid #1e293b;
+      border-radius: 44px;
+      overflow-y: auto;
+      box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.9), 0 0 0 2px #334155;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased p-3 md:p-6 selection:bg-blue-600 selection:text-white pb-32">
+
+  <!-- TOP BAR CONTROL SWITCHER (MOBILE vs DESKTOP) -->
+  <div class="max-w-7xl mx-auto mb-6 flex flex-wrap items-center justify-between gap-4 bg-slate-900/90 border border-slate-800 p-3.5 rounded-2xl backdrop-blur-md sticky top-2 z-40">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500 to-emerald-500 flex items-center justify-center font-black text-lg text-slate-950 shadow-lg">
+        ⚡
+      </div>
+      <div>
+        <h1 class="font-bold text-base tracking-tight flex items-center gap-2">
+          Health & Training OS
+          <span class="text-[10px] uppercase font-bold tracking-widest bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded-full border border-emerald-500/30">Wersja V2 (Po Twoich Uwagach)</span>
+        </h1>
+        <p class="text-xs text-slate-400">Bez stopera • Duże przyciski kciukowe • Pasywny odczyt z aplikacji Respo</p>
+      </div>
+    </div>
+
+    <!-- Toggle View Mode buttons -->
+    <div class="flex items-center bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs font-medium">
+      <button id="btn-desktop-view" onclick="setViewMode('desktop')" class="px-4 py-2 rounded-lg transition-all flex items-center gap-2 bg-blue-600 text-white shadow-md font-semibold">
+        💻 Widok Desktop (Komputer)
+      </button>
+      <button id="btn-mobile-view" onclick="setViewMode('mobile')" class="px-4 py-2 rounded-lg transition-all flex items-center gap-2 text-slate-400 hover:text-white">
+        📱 Widok Smartfona (Siłownia)
+      </button>
+    </div>
+  </div>
+
+  <!-- CONTAINER WRAPPER -->
+  <div id="view-container" class="max-w-7xl mx-auto transition-all duration-300">
+
+    <div class="space-y-6">
+
+      <!-- NAGŁÓWEK SYSTEMU & STATUS POŁĄCZEŃ -->
+      <div class="flex flex-wrap items-center justify-between gap-4 bg-slate-900/60 border border-slate-800/80 p-4 rounded-2xl">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center font-bold text-slate-200">
+            KP
+          </div>
+          <div>
+            <div class="text-sm font-semibold text-slate-200">Karol • Profil Aktywny</div>
+            <div class="text-xs text-slate-400">Dziś: Poniedziałek, 7 Września • Dzień treningowy</div>
+          </div>
+        </div>
+
+        <!-- Connection indicators -->
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <div class="flex items-center gap-1.5 bg-emerald-950/60 border border-emerald-500/30 text-emerald-400 px-3 py-1.5 rounded-xl font-medium">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span>Garmin Venu 2: Zsynchronizowany</span>
+          </div>
+          <div class="flex items-center gap-1.5 bg-emerald-950/60 border border-emerald-500/30 text-emerald-400 px-3 py-1.5 rounded-xl font-medium">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span>Respo: Pobrano dane z telefonu</span>
+          </div>
+          <div class="flex items-center gap-1.5 bg-blue-950/60 border border-blue-500/30 text-blue-400 px-3 py-1.5 rounded-xl font-medium">
+            <span class="w-2 h-2 rounded-full bg-blue-400"></span>
+            <span>Arkusz Google: Połączony</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI COACH BANNER (MÓZG) -->
+      <div class="bg-gradient-to-r from-slate-900 via-indigo-950/50 to-slate-900 border border-indigo-500/40 rounded-2xl p-5 shadow-xl">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="flex items-start gap-4">
+            <div class="w-12 h-12 rounded-2xl bg-indigo-600/30 border border-indigo-500/50 flex items-center justify-center text-2xl flex-shrink-0">
+              🧠
+            </div>
+            <div class="space-y-1">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-400">Gemini Health & Performance Coach</span>
+                <span class="text-[11px] bg-indigo-500/20 text-indigo-300 px-2 py-0.5 rounded-full border border-indigo-500/30">Analiza na żywo</span>
+              </div>
+              <h2 class="text-base md:text-lg font-bold text-white leading-snug">
+                "Umiarkowana regeneracja CNS (5h 42m snu z Garmina). Cel na Górę A: utrzymaj 102.5 kg z zapasem 1 powt."
+              </h2>
+              <p class="text-xs text-slate-300 leading-relaxed max-w-4xl pt-1">
+                Z aplikacji <strong>Respo</strong> na Twoim telefonie zaciągnięto stan: <strong class="text-blue-300">2 150 ml wody</strong> oraz <strong class="text-amber-300">1 850 kcal</strong>. Tętno spoczynkowe wynosi <strong class="text-amber-400">62 bpm</strong>. Jesteś dobrze nawodniony, ale z uwagi na krótki sen unikaj drop-setów do upadku w wyciskaniu na ławce.
+              </p>
+            </div>
+          </div>
+          <div class="flex items-center gap-4 lg:border-l border-slate-800 lg:pl-6 flex-shrink-0">
+            <div class="text-center">
+              <div class="text-2xl font-black text-amber-400">68%</div>
+              <div class="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">Gotowość CNS</div>
+            </div>
+            <div class="text-center">
+              <div class="text-2xl font-black text-emerald-400">48</div>
+              <div class="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">Body Battery</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3-KOLUMNOWY GRID -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- ======================================================== -->
+        <!-- FILAR 1: TRENING SIŁOWY (ZMIENNE CIĘŻARY + DUŻY PANEL KCIUKA) -->
+        <!-- ======================================================== -->
+        <div class="lg:col-span-6 bg-slate-900/80 border border-slate-800 rounded-2xl p-5 space-y-4">
+          
+          <!-- Nagłówek planu i selektor -->
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2">
+                <span class="text-xl">🏋️</span>
+                <h3 class="font-bold text-base text-white">Trening Siłowy (Zmienne Ciężary)</h3>
+              </div>
+              <span class="text-[11px] text-slate-400 bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-700">Arkusz: 31.08</span>
+            </div>
+
+            <!-- Selektor 4 planów -->
+            <div class="grid grid-cols-4 gap-2 mb-4">
+              <button class="py-2.5 px-1 text-center rounded-xl font-bold text-xs bg-amber-500 text-slate-950 shadow-md">
+                Góra A
+              </button>
+              <button class="py-2.5 px-1 text-center rounded-xl font-bold text-xs bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
+                Dół A
+              </button>
+              <button class="py-2.5 px-1 text-center rounded-xl font-bold text-xs bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
+                Góra B
+              </button>
+              <button class="py-2.5 px-1 text-center rounded-xl font-bold text-xs bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
+                Dół B
+              </button>
+            </div>
+          </div>
+
+          <!-- Informacja UX -->
+          <div class="bg-blue-950/40 border border-blue-500/30 p-2.5 rounded-xl text-xs text-blue-200 flex items-center gap-2">
+            <span>💡</span>
+            <span>Kliknij w dowolną serię, aby edytować jej ciężar dużymi przyciskami kciuka!</span>
+          </div>
+
+          <!-- Ćwiczenie 1: Wyciskanie sztangi na ławce skośnej dodatniej -->
+          <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
+            <div class="flex items-start justify-between">
+              <div>
+                <h4 class="text-sm font-bold text-white">1. Wyciskanie sztangi na ławce skośnej dodatniej</h4>
+                <div class="text-xs text-amber-400 font-mono mt-0.5">Ostatnio z arkusza: 102*8885</div>
+              </div>
+              <span class="text-[10px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded border border-slate-700 font-bold">4 serie</span>
+            </div>
+
+            <!-- 4 DUŻE KAFELKI SERII (Każda seria ma swój własny ciężar!) -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              
+              <!-- Seria 1 (Zrobiona: 100 kg x 8) -->
+              <div onclick="openSetEditor('Wyciskanie na skośnej', 1, 100, 8)" class="bg-emerald-950/40 border-2 border-emerald-500/60 hover:border-emerald-400 rounded-xl p-3 text-center cursor-pointer active:scale-95 transition-all">
+                <div class="flex items-center justify-between text-[10px] text-emerald-400 font-bold">
+                  <span>SERIA 1</span>
+                  <span>✓</span>
+                </div>
+                <div class="text-lg font-black text-white font-mono mt-1" id="disp-s1">100 kg</div>
+                <div class="text-xs text-emerald-300/80 font-bold">8 powt.</div>
+              </div>
+
+              <!-- Seria 2 (Zrobiona: Ciężar zwiększony na 102.5 kg x 8) -->
+              <div onclick="openSetEditor('Wyciskanie na skośnej', 2, 102.5, 8)" class="bg-emerald-950/40 border-2 border-emerald-500/60 hover:border-emerald-400 rounded-xl p-3 text-center cursor-pointer active:scale-95 transition-all">
+                <div class="flex items-center justify-between text-[10px] text-emerald-400 font-bold">
+                  <span>SERIA 2</span>
+                  <span>✓</span>
+                </div>
+                <div class="text-lg font-black text-white font-mono mt-1" id="disp-s2">102.5 kg</div>
+                <div class="text-xs text-emerald-300/80 font-bold">8 powt.</div>
+              </div>
+
+              <!-- Seria 3 (BIEŻĄCA - Zwiększamy na 105 kg!) -->
+              <div onclick="openSetEditor('Wyciskanie na skośnej', 3, 102.5, 8)" class="bg-blue-950/60 border-2 border-blue-500 rounded-xl p-3 text-center cursor-pointer active:scale-95 transition-all shadow-lg shadow-blue-500/20 animate-pulse">
+                <div class="flex items-center justify-between text-[10px] text-blue-400 font-bold">
+                  <span>SERIA 3</span>
+                  <span class="bg-blue-500 text-white px-1 rounded text-[9px]">TERAZ</span>
+                </div>
+                <div class="text-lg font-black text-white font-mono mt-1" id="disp-s3">102.5 kg</div>
+                <div class="text-xs text-blue-300 font-bold">8 powt. ✍️</div>
+              </div>
+
+              <!-- Seria 4 (Zaplanowana) -->
+              <div onclick="openSetEditor('Wyciskanie na skośnej', 4, 102.5, 6)" class="bg-slate-900/50 border border-slate-800 hover:border-slate-700 rounded-xl p-3 text-center cursor-pointer active:scale-95 transition-all opacity-70">
+                <div class="flex items-center justify-between text-[10px] text-slate-400 font-bold">
+                  <span>SERIA 4</span>
+                  <span>⏳</span>
+                </div>
+                <div class="text-lg font-black text-slate-300 font-mono mt-1" id="disp-s4">102.5 kg</div>
+                <div class="text-xs text-slate-400 font-bold">6 powt.</div>
+              </div>
+
+            </div>
+
+            <div class="text-[11px] text-slate-400 flex items-center justify-between pt-1">
+              <span>Zapis do arkusza: <code class="text-amber-400 font-bold font-mono">100*8/102,5*88/102,5*6</code></span>
+              <span class="text-blue-400 cursor-pointer hover:underline">Historia (6) ▾</span>
+            </div>
+          </div>
+
+          <!-- Ćwiczenie 2: Wyciskanie żołnierskie na maszynie Smitha -->
+          <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
+            <div class="flex items-start justify-between">
+              <div>
+                <h4 class="text-sm font-bold text-white">2. Wyciskanie żołnierskie na maszynie Smitha</h4>
+                <div class="text-xs text-amber-400 font-mono mt-0.5">Ostatnio z arkusza: 27,5*8885</div>
+              </div>
+              <span class="text-[10px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded border border-slate-700 font-bold">4 serie</span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <div onclick="openSetEditor('Smith', 1, 27.5, 8)" class="bg-slate-900 border border-slate-800 rounded-xl p-3 text-center cursor-pointer hover:border-slate-700">
+                <div class="text-[10px] text-slate-400 font-bold">S1</div>
+                <div class="text-base font-black text-white font-mono mt-1">27.5 kg</div>
+                <div class="text-xs text-slate-400">8 powt.</div>
+              </div>
+              <div onclick="openSetEditor('Smith', 2, 27.5, 8)" class="bg-slate-900 border border-slate-800 rounded-xl p-3 text-center cursor-pointer hover:border-slate-700">
+                <div class="text-[10px] text-slate-400 font-bold">S2</div>
+                <div class="text-base font-black text-white font-mono mt-1">27.5 kg</div>
+                <div class="text-xs text-slate-400">8 powt.</div>
+              </div>
+              <div onclick="openSetEditor('Smith', 3, 27.5, 8)" class="bg-slate-900 border border-slate-800 rounded-xl p-3 text-center cursor-pointer hover:border-slate-700">
+                <div class="text-[10px] text-slate-400 font-bold">S3</div>
+                <div class="text-base font-black text-white font-mono mt-1">27.5 kg</div>
+                <div class="text-xs text-slate-400">8 powt.</div>
+              </div>
+              <div onclick="openSetEditor('Smith', 4, 27.5, 8)" class="bg-slate-900 border border-slate-800 rounded-xl p-3 text-center cursor-pointer hover:border-slate-700">
+                <div class="text-[10px] text-slate-400 font-bold">S4</div>
+                <div class="text-base font-black text-white font-mono mt-1">27.5 kg</div>
+                <div class="text-xs text-slate-400">8 powt.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pozostałe ćwiczenia skrót -->
+          <div class="text-xs text-slate-400 bg-slate-950/50 p-3 rounded-xl border border-slate-800 flex items-center justify-between">
+            <span>3. Wiosłowanie, 4. Face pulls, 5. Francuskie, 6. Uginanie</span>
+            <span class="text-blue-400 font-bold cursor-pointer hover:underline">+ Rozwiń plan</span>
+          </div>
+
+          <!-- Przycisk zapisu do Google Sheets -->
+          <button class="w-full py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition shadow-lg shadow-emerald-600/30 flex items-center justify-center gap-2">
+            <span>💾 Zapisz trening i wyślij do Google Sheets</span>
+          </button>
+        </div>
+
+        <!-- ======================================================== -->
+        <!-- FILAR 2: GARMIN VENU 2 (REGENERACJA & BIOMETRIA) -->
+        <!-- ======================================================== -->
+        <div class="lg:col-span-3 bg-slate-900/80 border border-slate-800 rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-xl">⌚</span>
+              <h3 class="font-bold text-base text-white">Garmin Venu 2</h3>
+            </div>
+            <span class="text-[10px] font-bold bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded">Auto Sync</span>
+          </div>
+
+          <!-- Body Battery -->
+          <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-400 font-medium">Body Battery</span>
+              <span class="font-bold text-emerald-400">48 / 100</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-amber-500 to-emerald-500 rounded-full" style="width: 48%"></div>
+            </div>
+            <div class="text-[10px] text-slate-400">Optymalne na lekki/średni wysiłek</div>
+          </div>
+
+          <!-- Sen kafelki -->
+          <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs text-slate-400 font-medium">Sen z ostatniej nocy</span>
+              <span class="text-[10px] font-bold bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded">5h 42m</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1 text-center pt-1 text-[10px]">
+              <div class="bg-slate-900 p-1.5 rounded"><span class="text-slate-500 block">Głęboki</span><span class="font-bold text-slate-200">48m</span></div>
+              <div class="bg-slate-900 p-1.5 rounded"><span class="text-slate-500 block">Lekki</span><span class="font-bold text-slate-200">3h 40m</span></div>
+              <div class="bg-slate-900 p-1.5 rounded"><span class="text-slate-500 block">REM</span><span class="font-bold text-slate-200">1h 14m</span></div>
+            </div>
+          </div>
+
+          <!-- Tętno i Kroki -->
+          <div class="grid grid-cols-2 gap-2">
+            <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
+              <div class="text-[10px] text-slate-400 font-bold uppercase">Tętno spocz.</div>
+              <div class="text-lg font-black text-amber-400 mt-1">62 bpm</div>
+              <div class="text-[9px] text-amber-400/80">▲ +5 zmęczenie</div>
+            </div>
+            <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
+              <div class="text-[10px] text-slate-400 font-bold uppercase">Kroki dzisiaj</div>
+              <div class="text-lg font-black text-slate-200 mt-1">6 420</div>
+              <div class="text-[9px] text-emerald-400">Cel: 10 000</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ======================================================== -->
+        <!-- FILAR 3: RESPO (100% AUTOMATYCZNY ODCZYT Z TELEFONU) -->
+        <!-- ======================================================== -->
+        <div class="lg:col-span-3 bg-slate-900/80 border border-slate-800 rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-xl">🥗</span>
+              <h3 class="font-bold text-base text-white">Aplikacja Respo</h3>
+            </div>
+            <span class="text-[10px] font-bold bg-blue-500/20 text-blue-300 px-2 py-0.5 rounded">Tylko odczyt ✓</span>
+          </div>
+
+          <p class="text-[11px] text-slate-400 leading-snug">
+            Dane zaciągane automatycznie z Twojej aplikacji Respo na telefonie. W dashboardzie niczego nie klikasz.
+          </p>
+
+          <!-- Status Nawodnienia z Aplikacji Respo -->
+          <div class="bg-slate-950 p-3.5 rounded-xl border border-blue-500/30 space-y-2">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-1.5 text-xs text-blue-300 font-bold">
+                <span>💧 Woda (z aplikacji)</span>
+              </div>
+              <span class="text-sm font-black font-mono text-blue-400">2 150 ml <span class="text-xs font-normal text-slate-400">/ 3.0 L</span></span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+              <div class="h-full bg-blue-500 rounded-full" style="width: 72%"></div>
+            </div>
+            <div class="text-[10px] text-slate-400 flex justify-between">
+              <span>Postęp: 72%</span>
+              <span class="text-emerald-400">Dobre nawodnienie</span>
+            </div>
+          </div>
+
+          <!-- Kalorie i Makro pobrane z Respo -->
+          <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-2.5">
+            <div class="flex justify-between items-center text-xs">
+              <span class="text-slate-400">Kalorie zjedzone w Respo:</span>
+              <span class="font-bold text-white">1 850 / 2 450 kcal</span>
+            </div>
+
+            <div class="space-y-1.5 text-[11px]">
+              <div class="flex justify-between text-slate-300">
+                <span>Białko: <strong>142g</strong> / 175g</span>
+                <span class="text-blue-400">81%</span>
+              </div>
+              <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                <div class="h-full bg-blue-500 rounded-full" style="width: 81%"></div>
+              </div>
+
+              <div class="flex justify-between text-slate-300 pt-1">
+                <span>Węglowodany: <strong>190g</strong> / 260g</span>
+                <span class="text-amber-400">73%</span>
+              </div>
+              <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                <div class="h-full bg-amber-500 rounded-full" style="width: 73%"></div>
+              </div>
+
+              <div class="flex justify-between text-slate-300 pt-1">
+                <span>Tłuszcze: <strong>55g</strong> / 75g</span>
+                <span class="text-rose-400">73%</span>
+              </div>
+              <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                <div class="h-full bg-rose-500 rounded-full" style="width: 73%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Posiłki zjedzone w Respo -->
+          <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-2">
+            <div class="text-[10px] font-bold text-slate-400 uppercase">Posiłki z Respo (Dziś):</div>
+            <div class="space-y-1 text-xs">
+              <div class="flex items-center justify-between text-emerald-400">
+                <span>1. Owsianka z borówkami</span>
+                <span class="text-[10px] font-bold">Zjedzone ✓</span>
+              </div>
+              <div class="flex items-center justify-between text-emerald-400">
+                <span>2. Kanapki z pastą jajeczną</span>
+                <span class="text-[10px] font-bold">Zjedzone ✓</span>
+              </div>
+              <div class="flex items-center justify-between text-emerald-400">
+                <span>3. Indyk z batatami i brokułem</span>
+                <span class="text-[10px] font-bold">Zjedzone ✓</span>
+              </div>
+              <div class="flex items-center justify-between text-slate-400">
+                <span>4. Twaróg z owocami i orzechami</span>
+                <span class="text-[10px] bg-slate-800 px-1.5 py-0.5 rounded text-slate-300">Oczekuje</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: DUŻY DOLNY PANEL KCIUKOWY (BOTTOM SHEET) DO EDYCJI SERII -->
+  <!-- ======================================================== -->
+  <div id="set-editor-modal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 hidden">
+    <div class="bg-slate-900 border border-slate-800 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl">
+      
+      <!-- Nagłówek modala -->
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <span class="text-[10px] uppercase font-bold text-amber-400 tracking-wider" id="modal-exercise-name">ĆWICZENIE</span>
+          <h3 class="text-base font-black text-white" id="modal-set-title">Edycja Serii 1</h3>
+        </div>
+        <button onclick="closeSetEditor()" class="w-9 h-9 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-full flex items-center justify-center font-bold text-lg">✕</button>
+      </div>
+
+      <!-- Wyświetlacz Wagi i Powtórzeń -->
+      <div class="grid grid-cols-2 gap-3">
+        <div class="bg-slate-950 p-3 rounded-2xl border border-slate-800 text-center">
+          <div class="text-[10px] uppercase font-bold text-slate-400">Ciężar Roboczy</div>
+          <div class="text-3xl font-black text-white font-mono mt-1" id="modal-weight-val">102.5 <span class="text-sm font-normal text-slate-400">kg</span></div>
+        </div>
+        <div class="bg-slate-950 p-3 rounded-2xl border border-slate-800 text-center">
+          <div class="text-[10px] uppercase font-bold text-slate-400">Powtórzenia</div>
+          <div class="text-3xl font-black text-white font-mono mt-1" id="modal-reps-val">8 <span class="text-sm font-normal text-slate-400">powt.</span></div>
+        </div>
+      </div>
+
+      <!-- WIELKIE PRZYCISKI KCIUKOWE DO SKOKU WAGI (50px wysokości!) -->
+      <div class="space-y-1.5">
+        <div class="text-[10px] uppercase font-bold text-slate-400">Szybka zmiana ciężaru (Kciuk):</div>
+        <div class="grid grid-cols-4 gap-2">
+          <button onclick="modifyModalWeight(-5)" class="h-13 py-3 bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-white font-black text-sm rounded-xl transition-all shadow-sm">
+            -5 kg
+          </button>
+          <button onclick="modifyModalWeight(-2.5)" class="h-13 py-3 bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-white font-black text-sm rounded-xl transition-all shadow-sm">
+            -2.5 kg
+          </button>
+          <button onclick="modifyModalWeight(2.5)" class="h-13 py-3 bg-blue-600 hover:bg-blue-500 active:bg-blue-400 text-white font-black text-sm rounded-xl transition-all shadow-md shadow-blue-600/30">
+            +2.5 kg
+          </button>
+          <button onclick="modifyModalWeight(5)" class="h-13 py-3 bg-blue-600 hover:bg-blue-500 active:bg-blue-400 text-white font-black text-sm rounded-xl transition-all shadow-md shadow-blue-600/30">
+            +5 kg
+          </button>
+        </div>
+      </div>
+
+      <!-- WIELKIE PRZYCISKI POWTÓRZEŃ -->
+      <div class="space-y-1.5">
+        <div class="text-[10px] uppercase font-bold text-slate-400">Liczba powtórzeń w tej serii:</div>
+        <div class="grid grid-cols-4 gap-2">
+          <button onclick="modifyModalReps(-2)" class="py-2.5 bg-slate-800 hover:bg-slate-700 text-white font-black text-xs rounded-xl">-2</button>
+          <button onclick="modifyModalReps(-1)" class="py-2.5 bg-slate-800 hover:bg-slate-700 text-white font-black text-xs rounded-xl">-1</button>
+          <button onclick="modifyModalReps(1)" class="py-2.5 bg-slate-800 hover:bg-slate-700 text-white font-black text-xs rounded-xl">+1</button>
+          <button onclick="modifyModalReps(2)" class="py-2.5 bg-slate-800 hover:bg-slate-700 text-white font-black text-xs rounded-xl">+2</button>
+        </div>
+      </div>
+
+      <!-- PRZYCISK ZATWIERDZENIA -->
+      <button onclick="saveModalSet()" class="w-full py-4 bg-emerald-600 hover:bg-emerald-500 text-white font-black text-base rounded-2xl transition shadow-lg shadow-emerald-600/30 flex items-center justify-center gap-2">
+        <span>✓ ZATWIERDŹ SERIĘ</span>
+      </button>
+
+    </div>
+  </div>
+
+  <script>
+    let activeSetIdx = 1;
+    let modalWeight = 102.5;
+    let modalReps = 8;
+
+    function setViewMode(mode) {
+      const container = document.getElementById('view-container');
+      const btnDesktop = document.getElementById('btn-desktop-view');
+      const btnMobile = document.getElementById('btn-mobile-view');
+
+      if (mode === 'mobile') {
+        container.className = 'phone-frame mx-auto transition-all duration-300 bg-slate-950 p-4';
+        btnMobile.className = 'px-4 py-2 rounded-lg transition-all flex items-center gap-2 bg-blue-600 text-white shadow-md font-semibold';
+        btnDesktop.className = 'px-4 py-2 rounded-lg transition-all flex items-center gap-2 text-slate-400 hover:text-white';
+      } else {
+        container.className = 'max-w-7xl mx-auto transition-all duration-300';
+        btnDesktop.className = 'px-4 py-2 rounded-lg transition-all flex items-center gap-2 bg-blue-600 text-white shadow-md font-semibold';
+        btnMobile.className = 'px-4 py-2 rounded-lg transition-all flex items-center gap-2 text-slate-400 hover:text-white';
+      }
+    }
+
+    function openSetEditor(exName, setNum, defaultW, defaultR) {
+      activeSetIdx = setNum;
+      modalWeight = defaultW;
+      modalReps = defaultR;
+      
+      document.getElementById('modal-exercise-name').innerText = exName;
+      document.getElementById('modal-set-title').innerText = `Edycja: Seria ${setNum}`;
+      updateModalDisplay();
+      
+      document.getElementById('set-editor-modal').classList.remove('hidden');
+    }
+
+    function closeSetEditor() {
+      document.getElementById('set-editor-modal').classList.add('hidden');
+    }
+
+    function modifyModalWeight(delta) {
+      modalWeight = Math.max(0, modalWeight + delta);
+      updateModalDisplay();
+    }
+
+    function modifyModalReps(delta) {
+      modalReps = Math.max(1, modalReps + delta);
+      updateModalDisplay();
+    }
+
+    function updateModalDisplay() {
+      document.getElementById('modal-weight-val').innerHTML = `${modalWeight.toString().replace('.', ',')} <span class="text-sm font-normal text-slate-400">kg</span>`;
+      document.getElementById('modal-reps-val').innerHTML = `${modalReps} <span class="text-sm font-normal text-slate-400">powt.</span>`;
+    }
+
+    function saveModalSet() {
+      const el = document.getElementById(`disp-s${activeSetIdx}`);
+      if (el) {
+        el.innerText = `${modalWeight.toString().replace('.', ',')} kg`;
+      }
+      closeSetEditor();
+    }
+  </script>
+</body>
+</html>

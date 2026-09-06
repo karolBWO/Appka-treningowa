@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Health & Training OS</title>
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#020617">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="HealthOS">
+  <link rel="apple-touch-icon" href="/icons/icon-192.svg">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0" />
+  <style>
+    /* Custom mobile styling & smooth scroll */
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    body {
+      overflow-x: hidden;
+      touch-action: manipulation;
+    }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: #020617; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased pb-28 md:pb-12 selection:bg-blue-600 selection:text-white">
+
+  <!-- TOP APP BAR -->
+  <header class="sticky top-0 z-40 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/80 px-3.5 sm:px-6 py-3">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-2">
+      <!-- User profile info -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 border border-blue-500/30 flex items-center justify-center font-black text-white text-sm shadow-md shrink-0">
+          KN
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 leading-tight">
+            <span class="font-bold text-white text-sm truncate">Karol</span>
+            <span class="text-[9px] uppercase font-bold tracking-wider bg-emerald-500/20 text-emerald-400 px-1.5 py-0.5 rounded border border-emerald-500/30 shrink-0">Live OS</span>
+          </div>
+          <div class="text-[11px] text-slate-400 truncate" id="current-date-display">
+            Sobota, 5 Września • Dzień Treningowy
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Status Badges (compact on mobile) & Refresh -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <div class="hidden sm:flex items-center gap-1.5 text-[11px] font-medium">
+          <span class="inline-flex items-center gap-1 bg-emerald-950/70 border border-emerald-500/30 text-emerald-400 px-2.5 py-1 rounded-lg">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Garmin
+          </span>
+          <span class="inline-flex items-center gap-1 bg-emerald-950/70 border border-emerald-500/30 text-emerald-400 px-2.5 py-1 rounded-lg">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Respo
+          </span>
+          <span class="inline-flex items-center gap-1 bg-blue-950/70 border border-blue-500/30 text-blue-400 px-2.5 py-1 rounded-lg">
+            <span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span> Sheets
+          </span>
+        </div>
+
+        <!-- Push Notifications Toggle & Test -->
+        <button id="btn-push-toggle" onclick="togglePushNotifications()" class="px-2.5 sm:px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 hover:bg-slate-800 active:scale-95 text-xs font-semibold text-slate-300 flex items-center gap-1.5 transition-all" title="Powiadomienia PWA">
+          <span class="material-symbols-outlined text-sm text-amber-400" id="push-icon">notifications</span>
+          <span id="push-btn-text" class="hidden sm:inline">Powiadomienia</span>
+        </button>
+        <button id="btn-test-push" onclick="sendTestPush()" class="hidden p-2 rounded-xl bg-slate-900 border border-slate-800 hover:bg-slate-800 active:scale-95 text-xs font-semibold text-slate-400 hover:text-white transition-all" title="Wyślij testowe powiadomienie">
+          <span class="material-symbols-outlined text-sm">send</span>
+        </button>
+
+        <button onclick="refreshAll()" class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 hover:bg-slate-800 active:scale-95 text-slate-300 transition-all shadow-sm" title="Odśwież dane">
+          <span class="material-symbols-outlined text-base block" id="global-refresh-icon">sync</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- DESKTOP / TABLET TOP NAVIGATION PILLS (Widoczne od md: w górę) -->
+  <div class="max-w-6xl mx-auto px-3.5 sm:px-6 pt-4 hidden md:block">
+    <div class="flex items-center justify-between bg-slate-900/90 border border-slate-800 p-1.5 rounded-2xl">
+      <div class="flex items-center gap-1.5">
+        <button onclick="switchTab('workout')" id="desk-tab-workout" class="px-5 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 transition-all bg-amber-500 text-slate-950 shadow-md">
+          <span>🏋️ Trening Siłowy</span>
+        </button>
+        <button onclick="switchTab('garmin')" id="desk-tab-garmin" class="px-5 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 transition-all text-slate-400 hover:text-white hover:bg-slate-800">
+          <span>⌚ Regeneracja & Garmin</span>
+        </button>
+        <button onclick="switchTab('respo')" id="desk-tab-respo" class="px-5 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 transition-all text-slate-400 hover:text-white hover:bg-slate-800">
+          <span>🥗 Dieta & Nawodnienie Respo</span>
+        </button>
+      </div>
+
+      <!-- Toggle 3 columns side-by-side mode on desktop -->
+      <button onclick="toggleThreeColumnsMode()" id="btn-three-cols-mode" class="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800 border border-slate-800 flex items-center gap-1.5 transition-all">
+        <span class="material-symbols-outlined text-sm">dashboard</span>
+        <span id="three-cols-mode-text">Pokaż 3 kolumny naraz</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- GŁÓWNA ZAWARTOŚĆ -->
+  <main class="max-w-6xl mx-auto px-3.5 sm:px-6 pt-4 sm:pt-6">
+
+    <!-- ======================================================== -->
+    <!-- AI HOLISTIC COACH BANNER (Mobile-First, Stacked, No Overflow) -->
+    <!-- ======================================================== -->
+    <section class="mb-5 bg-gradient-to-br from-slate-900 via-indigo-950/50 to-slate-900 border border-indigo-500/40 rounded-3xl p-4 sm:p-5 shadow-xl">
+      <div class="flex flex-col gap-3.5">
+        
+        <!-- Header row: Icon, title, badges -->
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-10 h-10 rounded-2xl bg-indigo-600/30 border border-indigo-500/40 flex items-center justify-center text-xl shrink-0 shadow-inner">
+              🧠
+            </div>
+            <div>
+              <div class="text-[10px] font-black uppercase tracking-wider text-indigo-400">Gemini AI Performance Coach</div>
+              <div class="text-xs text-slate-300 font-medium" id="coach-title-sub">Analiza regeneracji i gotowości OUN</div>
+            </div>
+          </div>
+
+          <!-- Readiness and Body Battery Badges -->
+          <div class="flex items-center gap-2 shrink-0">
+            <div class="bg-slate-950/80 border border-slate-800 px-3 py-1.5 rounded-xl text-center">
+              <div class="text-xs text-slate-400 font-bold uppercase tracking-wider text-[9px]">Gotowość OUN</div>
+              <div class="text-lg font-black text-emerald-400 leading-none mt-0.5" id="ai-readiness-score">85%</div>
+            </div>
+            <div class="bg-slate-950/80 border border-slate-800 px-3 py-1.5 rounded-xl text-center">
+              <div class="text-xs text-slate-400 font-bold uppercase tracking-wider text-[9px]">Body Battery</div>
+              <div class="text-lg font-black text-emerald-400 leading-none mt-0.5" id="ai-bb-val">72</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Harmonogram i Wybór Pory Treningu (widoczne tylko w dni treningowe) -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-indigo-500/20 text-xs">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="text-sm">📅</span>
+            <div class="text-[11px] text-slate-300 truncate">
+              <span id="coach-day-badge" class="font-bold text-amber-400">Sobota (Dzień Regeneracji)</span>
+              <span id="coach-schedule-sub" class="text-slate-500 hidden sm:inline">• Kolejny trening: Poniedziałek</span>
+            </div>
+          </div>
+
+          <div id="coach-time-switcher" class="flex items-center gap-1 bg-slate-950/80 p-1 rounded-xl border border-slate-800 text-[11px] shrink-0">
+            <span class="text-slate-400 text-[10px] px-1.5 font-medium">Pora sesji:</span>
+            <button onclick="setCoachTimeSlot('morning')" id="btn-slot-morning" class="px-2.5 py-1 rounded-lg transition-all text-slate-400 hover:text-white">
+              🌅 6:00
+            </button>
+            <button onclick="setCoachTimeSlot('evening')" id="btn-slot-evening" class="px-2.5 py-1 rounded-lg transition-all bg-indigo-600 text-white font-bold shadow-sm">
+              🌆 17:00
+            </button>
+          </div>
+        </div>
+
+        <!-- Coach recommendation text (Full width, clear line height) -->
+        <div class="bg-slate-950/50 border border-indigo-500/20 rounded-2xl p-3 sm:p-4 min-h-[85px] flex flex-col justify-center">
+          <div class="text-xs sm:text-sm font-semibold text-indigo-300 leading-relaxed flex items-center gap-2" id="ai-coach-heading">
+            <span class="material-symbols-outlined text-base animate-spin text-indigo-400">sync</span>
+            <span>Generowanie analizy odnowy biologicznej z Gemini AI...</span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-slate-300 pt-2 leading-relaxed border-t border-slate-800/80 mt-2" id="ai-coach-desc">
+            Pasywny odczyt z Twojego telefonu: <strong class="text-blue-300" id="ai-water-text">2 660 ml wody</strong> oraz <strong class="text-amber-300" id="ai-meals-text">1 278 kcal</strong>. Tętno spoczynkowe wynosi <strong class="text-amber-400" id="ai-rhr-text">60 bpm</strong>.
+          </p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- WRAPPER: EITHER SINGLE ACTIVE TAB (MOBILE & DEFAULT) OR 3 COLS (DESKTOP MODE) -->
+    <div id="content-grid" class="space-y-6">
+
+      <!-- ======================================================== -->
+      <!-- SEKCJA 1: TRENING SIŁOWY -->
+      <!-- ======================================================== -->
+      <section id="pane-workout" class="bg-slate-900/90 border border-slate-800 rounded-3xl p-4 sm:p-5 space-y-4 shadow-xl">
+        
+        <!-- Header & Plan Switcher -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-2xl">🏋️</span>
+              <div>
+                <h2 class="font-black text-base sm:text-lg text-white">Trening Siłowy</h2>
+                <p class="text-[11px] text-slate-400">Duże kafelki dotykowe na siłownię • Bez stopera</p>
+              </div>
+            </div>
+            <span class="text-[11px] text-slate-400 bg-slate-950 px-2.5 py-1 rounded-xl border border-slate-800 font-mono" id="current-plan-date-badge">
+              Arkusz: 31.08
+            </span>
+          </div>
+
+          <!-- 4 Plany Treningowe (Duże przyciski kciuka) -->
+          <div class="grid grid-cols-4 gap-1.5 sm:gap-2">
+            <button onclick="switchWorkoutPlan('gora_a')" id="tab-gora_a" class="h-12 flex items-center justify-center rounded-2xl font-black text-xs sm:text-sm bg-amber-500 text-slate-950 shadow-lg shadow-amber-500/20 active:scale-95 transition-all">
+              Góra A
+            </button>
+            <button onclick="switchWorkoutPlan('dol_a')" id="tab-dol_a" class="h-12 flex items-center justify-center rounded-2xl font-bold text-xs sm:text-sm bg-slate-950 border border-slate-800 text-slate-300 hover:bg-slate-800 active:scale-95 transition-all">
+              Dół A
+            </button>
+            <button onclick="switchWorkoutPlan('gora_b')" id="tab-gora_b" class="h-12 flex items-center justify-center rounded-2xl font-bold text-xs sm:text-sm bg-slate-950 border border-slate-800 text-slate-300 hover:bg-slate-800 active:scale-95 transition-all">
+              Góra B
+            </button>
+            <button onclick="switchWorkoutPlan('dol_b')" id="tab-dol_b" class="h-12 flex items-center justify-center rounded-2xl font-bold text-xs sm:text-sm bg-slate-950 border border-slate-800 text-slate-300 hover:bg-slate-800 active:scale-95 transition-all">
+              Dół B
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick UX tip -->
+        <div class="bg-blue-950/30 border border-blue-500/30 p-2.5 rounded-2xl text-[11px] text-blue-300 flex items-center gap-2">
+          <span class="text-base shrink-0">💡</span>
+          <span>Dotknij serii, aby szybko zmienić ciężar i powtórzenia dużymi kafelkami (min. 50px).</span>
+        </div>
+
+        <!-- Lista ćwiczeń -->
+        <div id="workout-exercises-container" class="space-y-3.5">
+          <!-- Dynamicznie renderowane ćwiczenia -->
+        </div>
+
+        <!-- Duży przycisk wysyłki do Google Sheets -->
+        <button onclick="saveAndSyncWorkout()" id="save-workout-btn" class="w-full h-14 rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-98 text-white font-black text-sm sm:text-base transition-all shadow-xl shadow-emerald-600/30 flex items-center justify-center gap-2.5 mt-4">
+          <span class="material-symbols-outlined text-xl">save</span>
+          <span>💾 Zapisz trening i wyślij do Google Sheets</span>
+        </button>
+      </section>
+
+      <!-- ======================================================== -->
+      <!-- SEKCJA 2: REGENERACJA & GARMIN VENU 2 -->
+      <!-- ======================================================== -->
+      <section id="pane-garmin" class="bg-slate-900/90 border border-slate-800 rounded-3xl p-4 sm:p-5 space-y-4 shadow-xl hidden md:block">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-2xl">⌚</span>
+            <div>
+              <h2 class="font-black text-base sm:text-lg text-white">Garmin Venu 2</h2>
+              <p class="text-[11px] text-slate-400">Regeneracja, sen & biometria</p>
+            </div>
+          </div>
+          <span class="text-[10px] font-bold bg-emerald-500/20 text-emerald-400 px-2.5 py-1 rounded-full border border-emerald-500/30">Auto Sync ✓</span>
+        </div>
+
+        <!-- Body Battery -->
+        <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800 space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-slate-400 font-medium">Body Battery 🔋</span>
+            <span class="font-black text-emerald-400 text-sm" id="garmin-bb-display">72 / 100</span>
+          </div>
+          <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden">
+            <div id="garmin-bb-bar" class="h-full bg-gradient-to-r from-amber-500 to-emerald-500 rounded-full transition-all duration-500" style="width: 72%"></div>
+          </div>
+          <div class="text-[11px] text-slate-400 flex justify-between pt-0.5">
+            <span>W nocy: <strong class="text-emerald-400">+37 pkt</strong></span>
+            <span class="text-emerald-400 font-bold">Wysoka energia</span>
+          </div>
+        </div>
+
+        <!-- Sen z nocy z podziałem na fazy -->
+        <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs text-slate-400 font-medium">Sen z ostatniej nocy</span>
+            <span class="text-xs font-black bg-indigo-500/20 text-indigo-300 px-2.5 py-1 rounded-xl border border-indigo-500/30" id="garmin-sleep-duration">7h 19m</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center text-[11px]">
+            <div class="bg-slate-900 p-2.5 rounded-xl border border-slate-800/80">
+              <span class="text-slate-500 block text-[10px] uppercase font-bold">Głęboki</span>
+              <span class="font-black text-slate-200 mt-0.5 block" id="garmin-sleep-deep">1h 22m</span>
+            </div>
+            <div class="bg-slate-900 p-2.5 rounded-xl border border-slate-800/80">
+              <span class="text-slate-500 block text-[10px] uppercase font-bold">Płytki</span>
+              <span class="font-black text-slate-200 mt-0.5 block" id="garmin-sleep-light">5h 00m</span>
+            </div>
+            <div class="bg-slate-900 p-2.5 rounded-xl border border-slate-800/80">
+              <span class="text-slate-500 block text-[10px] uppercase font-bold">REM</span>
+              <span class="font-black text-slate-200 mt-0.5 block" id="garmin-sleep-rem">57m</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tętno i Kroki -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="bg-slate-950 p-3.5 rounded-2xl border border-slate-800">
+            <div class="text-[10px] text-slate-400 font-bold uppercase">Tętno spoczynkowe</div>
+            <div class="text-xl font-black text-amber-400 mt-1" id="garmin-rhr-display">60 bpm</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">Stan: Optymalny</div>
+          </div>
+          <div class="bg-slate-950 p-3.5 rounded-2xl border border-slate-800">
+            <div class="text-[10px] text-slate-400 font-bold uppercase">Kroki dzisiaj</div>
+            <div class="text-xl font-black text-slate-200 mt-1" id="garmin-steps-display">2 877</div>
+            <div class="text-[10px] text-emerald-400 mt-0.5">Cel: 10 000</div>
+          </div>
+        </div>
+
+        <!-- Dzisiejsza aktywność -->
+        <div class="bg-slate-950 p-3.5 rounded-2xl border border-slate-800 space-y-1">
+          <div class="text-[10px] text-slate-400 font-bold uppercase">Dzisiejszy zarejestrowany trening:</div>
+          <div class="flex items-center justify-between text-xs pt-1">
+            <span class="font-bold text-white flex items-center gap-1.5">🏃 Gdańsk Bieganie</span>
+            <span class="text-[11px] text-slate-400 font-mono">10:44</span>
+          </div>
+          <div class="text-[11px] text-slate-400">Spalone: 40 kcal • Dystans z GPS</div>
+        </div>
+
+        <!-- Przycisk wymuszenia odświeżenia Garmin -->
+        <button onclick="syncGarminNow()" id="garmin-refresh-btn" class="w-full h-12 bg-slate-950 hover:bg-slate-800 active:scale-98 rounded-2xl text-xs font-bold text-slate-300 transition-colors flex items-center justify-center gap-2 border border-slate-800">
+          <span class="material-symbols-outlined text-base">watch</span>
+          <span>Pobierz świeże dane z Garmin Venu 2</span>
+        </button>
+      </section>
+
+      <!-- ======================================================== -->
+      <!-- SEKCJA 3: DIETA & NAWODNIENIE (CENTRUM RESPO - PASYWNE) -->
+      <!-- ======================================================== -->
+      <section id="pane-respo" class="bg-slate-900/90 border border-slate-800 rounded-3xl p-4 sm:p-5 space-y-4 shadow-xl hidden md:block">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-2xl">🥗</span>
+            <div>
+              <h2 class="font-black text-base sm:text-lg text-white">Centrum Respo</h2>
+              <p class="text-[11px] text-slate-400">Pasywny odczyt z Twojej aplikacji</p>
+            </div>
+          </div>
+          <span id="respo-status-badge" onclick="toggleRespoCookieInput()" class="text-[10px] font-bold bg-blue-500/20 text-blue-300 px-2.5 py-1 rounded-full border border-blue-500/30 cursor-pointer hover:bg-blue-500/30 flex items-center gap-1 transition-all">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> 100% Pasywne ✓
+          </span>
+        </div>
+
+        <!-- DYNAMICZNY ALERT SESJI RESPO (Ukryty dopóki nie wymaga akcji) -->
+        <div id="respo-session-alert" class="hidden bg-amber-950/40 border border-amber-500/60 rounded-2xl p-3.5 space-y-2.5 transition-all">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-1.5 text-amber-300 font-bold text-xs">
+              <span class="material-symbols-outlined text-sm text-amber-400">lock_reset</span>
+              <span>Wymagane odświeżenie sesji Respo</span>
+            </div>
+            <span class="text-[9px] uppercase font-bold bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded border border-amber-500/30">Akcja wymagana</span>
+          </div>
+          <p class="text-[11px] text-slate-300 leading-snug">
+            Sesja z Centrum Respo wygasła. Aby zaktualizować jadłospis i wodę na żywo, zaloguj się na <a href="https://centrumrespo.pl/moje-konto/" target="_blank" class="text-amber-400 underline font-semibold">centrumrespo.pl</a> i wklej wartość ciastka:
+          </p>
+          <div class="flex gap-2">
+            <input type="text" id="respo-cookie-input" placeholder="Wklej wartość ciastka wordpress_logged_in_..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder:text-slate-600 focus:outline-none focus:border-amber-500 font-mono text-[11px]">
+            <button onclick="saveRespoCookie()" id="btn-save-respo-cookie" class="px-3.5 py-2 bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-black text-xs rounded-xl transition-all shrink-0 flex items-center gap-1 shadow-md">
+              <span class="material-symbols-outlined text-sm">save</span>
+              <span>Zapisz</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Nawodnienie z aplikacji Respo -->
+        <div class="bg-slate-950 p-4 rounded-2xl border border-blue-500/30 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs text-blue-300 font-bold flex items-center gap-1">💧 Woda (z aplikacji)</span>
+            <span class="text-sm font-black font-mono text-blue-400" id="respo-water-val">
+              2 660 ml <span class="text-xs font-normal text-slate-400">/ 2.8 L</span>
+            </span>
+          </div>
+          <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden">
+            <div id="respo-water-bar" class="h-full bg-blue-500 rounded-full transition-all duration-500" style="width: 95%"></div>
+          </div>
+          <div class="text-[11px] text-slate-400 flex justify-between pt-0.5">
+            <span id="respo-water-pct">Postęp: 95%</span>
+            <span class="text-emerald-400 font-bold">Cel prawie osiągnięty!</span>
+          </div>
+          <div class="text-[10px] text-slate-500 italic pt-1 line-clamp-2 leading-tight" id="respo-drinks-history">
+            Woda 500ml, Woda 500ml, Yerba Mate 330ml, Yerba Mate 330ml, Woda 500ml...
+          </div>
+        </div>
+
+        <!-- Kalorie i Makro pobrane z Respo -->
+        <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800 space-y-3">
+          <div class="flex justify-between items-center text-xs">
+            <span class="text-slate-400">Kalorie zjedzone w Respo:</span>
+            <span class="font-black text-white font-mono text-sm" id="respo-kcal-val">1 278 / 2 500 kcal</span>
+          </div>
+
+          <div class="space-y-2 text-[11px]">
+            <div>
+              <div class="flex justify-between text-slate-300 mb-1">
+                <span>Białko: <strong id="respo-p-val">68g</strong> / 140g</span>
+                <span class="text-blue-400 font-bold" id="respo-p-pct">48%</span>
+              </div>
+              <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                <div id="respo-p-bar" class="h-full bg-blue-500 rounded-full transition-all" style="width: 48%"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-slate-300 mb-1">
+                <span>Węglowodany: <strong id="respo-c-val">120g</strong> / 280g</span>
+                <span class="text-amber-400 font-bold" id="respo-c-pct">42%</span>
+              </div>
+              <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                <div id="respo-c-bar" class="h-full bg-amber-500 rounded-full transition-all" style="width: 42%"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-slate-300 mb-1">
+                <span>Tłuszcze: <strong id="respo-f-val">45g</strong> / 70g</span>
+                <span class="text-rose-400 font-bold" id="respo-f-pct">64%</span>
+              </div>
+              <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                <div id="respo-f-bar" class="h-full bg-rose-500 rounded-full transition-all" style="width: 64%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Posiłki zjedzone w Respo -->
+        <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800 space-y-2.5">
+          <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Dzisiejsze posiłki w Respo:</div>
+          <div class="space-y-2 text-xs" id="respo-meals-list">
+            <!-- Dynamiczne posiłki z Respo -->
+          </div>
+        </div>
+
+        <!-- Przycisk odświeżenia z Respo -->
+        <button onclick="syncRespoNow()" id="respo-refresh-btn" class="w-full h-12 bg-slate-950 hover:bg-slate-800 active:scale-98 rounded-2xl text-xs font-bold text-slate-300 transition-colors flex items-center justify-center gap-2 border border-slate-800">
+          <span class="material-symbols-outlined text-base">restaurant</span>
+          <span>Odśwież stan z Centrum Respo</span>
+        </button>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ======================================================== -->
+  <!-- MOBILE BOTTOM NAVIGATION (Natywny pasek zakładek na smartfon) -->
+  <!-- ======================================================== -->
+  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-slate-950/95 backdrop-blur-xl border-t border-slate-800/90 py-2 px-3 flex justify-around items-center md:hidden shadow-2xl">
+    <button onclick="switchTab('workout')" id="mob-nav-workout" class="flex-1 py-1 flex flex-col items-center gap-0.5 text-amber-400 font-bold">
+      <span class="text-xl">🏋️</span>
+      <span class="text-[10px] tracking-tight">Trening</span>
+    </button>
+    <button onclick="switchTab('garmin')" id="mob-nav-garmin" class="flex-1 py-1 flex flex-col items-center gap-0.5 text-slate-400 font-medium hover:text-white">
+      <span class="text-xl">⌚</span>
+      <span class="text-[10px] tracking-tight">Garmin</span>
+    </button>
+    <button onclick="switchTab('respo')" id="mob-nav-respo" class="flex-1 py-1 flex flex-col items-center gap-0.5 text-slate-400 font-medium hover:text-white">
+      <span class="text-xl">🥗</span>
+      <span class="text-[10px] tracking-tight">Respo</span>
+    </button>
+  </nav>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: DUŻY DOLNY PANEL KCIUKOWY (BOTTOM SHEET) DO EDYCJI SERII -->
+  <!-- ======================================================== -->
+  <div id="set-editor-modal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 hidden">
+    <div class="bg-slate-900 border border-slate-800 w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 space-y-4 shadow-2xl animate-in slide-in-from-bottom duration-200">
+      
+      <!-- Nagłówek modala -->
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div class="min-w-0 pr-2">
+          <span class="text-[10px] uppercase font-bold text-amber-400 tracking-wider block truncate" id="modal-exercise-name">Ćwiczenie</span>
+          <h3 class="text-base sm:text-lg font-black text-white truncate" id="modal-set-title">Edycja: Seria 1</h3>
+        </div>
+        <button onclick="closeSetEditor()" class="w-10 h-10 bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 rounded-full flex items-center justify-center font-bold text-lg shrink-0">
+          ✕
+        </button>
+      </div>
+
+      <!-- Wyświetlacz Wagi i Powtórzeń (Giant Font) -->
+      <div class="grid grid-cols-2 gap-3">
+        <div class="bg-slate-950 p-3.5 rounded-2xl border border-slate-800 text-center">
+          <div class="text-[10px] uppercase font-bold text-slate-400">Ciężar Roboczy</div>
+          <div class="text-3xl sm:text-4xl font-black text-white font-mono mt-1" id="modal-weight-val">100 <span class="text-sm font-normal text-slate-400">kg</span></div>
+        </div>
+        <div class="bg-slate-950 p-3.5 rounded-2xl border border-slate-800 text-center">
+          <div class="text-[10px] uppercase font-bold text-slate-400">Powtórzenia</div>
+          <div class="text-3xl sm:text-4xl font-black text-white font-mono mt-1" id="modal-reps-val">8 <span class="text-sm font-normal text-slate-400">powt.</span></div>
+        </div>
+      </div>
+
+      <!-- SZYBKA ZMIANA CIĘŻARU (Min. 52px wysokości przycisków na kciuk!) -->
+      <div class="space-y-1.5">
+        <div class="text-[10px] uppercase font-bold text-slate-400">Ciężar (Duże kafelki pod kciuk):</div>
+        <div class="grid grid-cols-4 gap-2">
+          <button onclick="modifyModalWeight(-5)" class="h-13 py-3.5 bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-white font-black text-sm rounded-xl transition-all shadow-sm">
+            -5 kg
+          </button>
+          <button onclick="modifyModalWeight(-2.5)" class="h-13 py-3.5 bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-white font-black text-sm rounded-xl transition-all shadow-sm">
+            -2.5 kg
+          </button>
+          <button onclick="modifyModalWeight(2.5)" class="h-13 py-3.5 bg-blue-600 hover:bg-blue-500 active:bg-blue-400 text-white font-black text-sm rounded-xl transition-all shadow-md shadow-blue-600/30">
+            +2.5 kg
+          </button>
+          <button onclick="modifyModalWeight(5)" class="h-13 py-3.5 bg-blue-600 hover:bg-blue-500 active:bg-blue-400 text-white font-black text-sm rounded-xl transition-all shadow-md shadow-blue-600/30">
+            +5 kg
+          </button>
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button onclick="modifyModalWeight(-1)" class="h-11 py-2 bg-slate-950 border border-slate-800 text-slate-300 font-bold text-xs rounded-xl hover:bg-slate-800">
+            -1 kg
+          </button>
+          <button onclick="modifyModalWeight(1)" class="h-11 py-2 bg-slate-950 border border-slate-800 text-slate-300 font-bold text-xs rounded-xl hover:bg-slate-800">
+            +1 kg
+          </button>
+        </div>
+      </div>
+
+      <!-- SZYBKA ZMIANA POWTÓRZEŃ -->
+      <div class="space-y-1.5">
+        <div class="text-[10px] uppercase font-bold text-slate-400">Powtórzenia:</div>
+        <div class="grid grid-cols-4 gap-2">
+          <button onclick="modifyModalReps(-2)" class="h-12 py-2 bg-slate-800 hover:bg-slate-700 text-white font-black text-xs rounded-xl">-2</button>
+          <button onclick="modifyModalReps(-1)" class="h-12 py-2 bg-slate-800 hover:bg-slate-700 text-white font-black text-xs rounded-xl">-1</button>
+          <button onclick="modifyModalReps(1)" class="h-12 py-2 bg-slate-800 hover:bg-slate-700 text-white font-black text-xs rounded-xl">+1</button>
+          <button onclick="modifyModalReps(2)" class="h-12 py-2 bg-slate-800 hover:bg-slate-700 text-white font-black text-xs rounded-xl">+2</button>
+        </div>
+      </div>
+
+      <!-- WIELKI PRZYCISK ZATWIERDZENIA (60px) -->
+      <button onclick="saveModalSet()" class="w-full h-14 bg-emerald-600 hover:bg-emerald-500 active:scale-98 text-white font-black text-base rounded-2xl transition-all shadow-xl shadow-emerald-600/30 flex items-center justify-center gap-2 mt-2">
+        <span>✓ ZATWIERDŹ SERIĘ</span>
+      </button>
+
+    </div>
+  </div>
+
+  <!-- TOAST POWIADOMIENIE -->
+  <div id="toast" class="fixed bottom-20 md:bottom-6 right-4 sm:right-6 z-50 bg-slate-900 border border-slate-700 text-white text-xs font-bold px-4 py-3 rounded-2xl shadow-2xl transition-all duration-300 opacity-0 pointer-events-none transform translate-y-2">
+    Powiadomienie
+  </div>
+
+  <!-- JAVASCRIPT LOGIC -->
+  <script>
+    let currentTab = 'workout';
+    let isThreeColsMode = false;
+    let activePlanKey = 'gora_a';
+    let workoutsData = {};
+    let activeExerciseId = null;
+    let activeSetIdx = 0;
+    let modalWeight = 100;
+    let modalReps = 8;
+    let workoutState = {};
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      initPushServiceWorker();
+      await loadAllAppData();
+    });
+
+    // Przełączanie zakładek (Mobile & Desktop Tab View)
+    function switchTab(tabId) {
+      currentTab = tabId;
+      if (isThreeColsMode && window.innerWidth >= 1024) {
+        // Jeśli włączony tryb 3 kolumn na desktopie, wyłącz go przy wyborze zakładki
+        toggleThreeColumnsMode(false);
+      }
+
+      // Aktualizuj widoczność paneli
+      ['workout', 'garmin', 'respo'].forEach(t => {
+        const pane = document.getElementById(`pane-${t}`);
+        const mobBtn = document.getElementById(`mob-nav-${t}`);
+        const deskBtn = document.getElementById(`desk-tab-${t}`);
+
+        if (t === tabId) {
+          pane.classList.remove('hidden');
+          // Mobile active
+          if (mobBtn) {
+            mobBtn.className = "flex-1 py-1 flex flex-col items-center gap-0.5 text-amber-400 font-bold";
+          }
+          // Desktop active
+          if (deskBtn) {
+            deskBtn.className = "px-5 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 transition-all bg-amber-500 text-slate-950 shadow-md";
+          }
+        } else {
+          pane.classList.add('hidden');
+          if (mobBtn) {
+            mobBtn.className = "flex-1 py-1 flex flex-col items-center gap-0.5 text-slate-400 font-medium hover:text-white";
+          }
+          if (deskBtn) {
+            deskBtn.className = "px-5 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 transition-all text-slate-400 hover:text-white hover:bg-slate-800";
+          }
+        }
+      });
+    }
+
+    // Opcja widoku 3 kolumn naraz na dużym ekranie
+    function toggleThreeColumnsMode(forceState) {
+      if (typeof forceState === 'boolean') {
+        isThreeColsMode = forceState;
+      } else {
+        isThreeColsMode = !isThreeColsMode;
+      }
+
+      const grid = document.getElementById('content-grid');
+      const text = document.getElementById('three-cols-mode-text');
+      const btn = document.getElementById('btn-three-cols-mode');
+
+      if (isThreeColsMode && window.innerWidth >= 1024) {
+        grid.className = "grid grid-cols-12 gap-6 space-y-0";
+        document.getElementById('pane-workout').className = "col-span-6 bg-slate-900/90 border border-slate-800 rounded-3xl p-5 space-y-4 shadow-xl";
+        document.getElementById('pane-garmin').className = "col-span-3 bg-slate-900/90 border border-slate-800 rounded-3xl p-5 space-y-4 shadow-xl";
+        document.getElementById('pane-respo').className = "col-span-3 bg-slate-900/90 border border-slate-800 rounded-3xl p-5 space-y-4 shadow-xl";
+        document.getElementById('pane-workout').classList.remove('hidden');
+        document.getElementById('pane-garmin').classList.remove('hidden');
+        document.getElementById('pane-respo').classList.remove('hidden');
+        text.innerText = "Tryb zakładek";
+        btn.className = "px-3.5 py-2 rounded-xl text-xs font-medium text-white bg-slate-800 border border-slate-700 flex items-center gap-1.5 transition-all";
+      } else {
+        isThreeColsMode = false;
+        grid.className = "space-y-6";
+        document.getElementById('pane-workout').className = "bg-slate-900/90 border border-slate-800 rounded-3xl p-4 sm:p-5 space-y-4 shadow-xl";
+        document.getElementById('pane-garmin').className = "bg-slate-900/90 border border-slate-800 rounded-3xl p-4 sm:p-5 space-y-4 shadow-xl";
+        document.getElementById('pane-respo').className = "bg-slate-900/90 border border-slate-800 rounded-3xl p-4 sm:p-5 space-y-4 shadow-xl";
+        text.innerText = "Pokaż 3 kolumny naraz";
+        btn.className = "px-3.5 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800 border border-slate-800 flex items-center gap-1.5 transition-all";
+        switchTab(currentTab);
+      }
+    }
+
+    // Załadowanie wszystkich danych (Równolegle i Błyskawicznie)
+    async function loadAllAppData() {
+      // 1. Trening siłowy (natychmiast)
+      fetch('/api/workout')
+        .then(r => r.json())
+        .then(wData => {
+          const plans = wData.workouts || wData.plans;
+          if (wData.success && plans) {
+            workoutsData = plans;
+            initWorkoutState(activePlanKey);
+            renderWorkoutExercises();
+            updatePlanDateBadge(activePlanKey);
+          }
+        })
+        .catch(e => console.error("Błąd ładowania treningu:", e));
+
+      // 2. Garmin (natychmiast)
+      fetch('/api/garmin/stats')
+        .then(r => r.json())
+        .then(gData => {
+          if (gData.success && gData.stats) updateGarminUI(gData.stats);
+        })
+        .catch(e => console.error("Błąd ładowania Garmin:", e));
+
+      // 3. Respo (błyskawicznie z lokalnej bazy <1ms)
+      fetch('/api/respo/latest')
+        .then(r => r.json())
+        .then(rData => {
+          if (rData.success) {
+            if (rData.hydration) updateRespoHydrationUI(rData.hydration);
+            if (rData.meals) updateRespoMealsUI(rData.meals);
+            updateRespoSessionUI(rData.sessionExpired);
+          }
+        })
+        .catch(e => console.error("Błąd ładowania Respo:", e));
+
+      // 4. AI Coach (Gemini AI odpalane natychmiast)
+      fetch('/api/ai/holistic-coach')
+        .then(r => r.json())
+        .then(aiData => {
+          if (aiData.success) {
+            updateAiCoachUI(aiData);
+          }
+        })
+        .catch(e => console.error("Błąd ładowania AI Coach:", e));
+    }
+
+    async function refreshAll() {
+      const icon = document.getElementById('global-refresh-icon');
+      icon.classList.add('animate-spin');
+      await loadAllAppData();
+      setTimeout(() => {
+        icon.classList.remove('animate-spin');
+        showToast("Zaktualizowano dane!");
+      }, 600);
+    }
+
+    // Przełączanie planu treningowego
+    function switchWorkoutPlan(planKey) {
+      activePlanKey = planKey;
+      ['gora_a', 'dol_a', 'gora_b', 'dol_b'].forEach(k => {
+        const btn = document.getElementById(`tab-${k}`);
+        if (k === planKey) {
+          btn.className = "h-12 flex items-center justify-center rounded-2xl font-black text-xs sm:text-sm bg-amber-500 text-slate-950 shadow-lg shadow-amber-500/20 active:scale-95 transition-all";
+        } else {
+          btn.className = "h-12 flex items-center justify-center rounded-2xl font-bold text-xs sm:text-sm bg-slate-950 border border-slate-800 text-slate-300 hover:bg-slate-800 active:scale-95 transition-all";
+        }
+      });
+
+      initWorkoutState(planKey);
+      renderWorkoutExercises();
+      updatePlanDateBadge(planKey);
+    }
+
+    function updatePlanDateBadge(planKey) {
+      const plan = workoutsData[planKey];
+      if (plan && plan.exercises && plan.exercises[0] && plan.exercises[0].history && plan.exercises[0].history.length > 0) {
+        const lastEntry = plan.exercises[0].history[plan.exercises[0].history.length - 1];
+        document.getElementById('current-plan-date-badge').innerText = `Arkusz: ${lastEntry.date}`;
+      }
+    }
+
+    function initWorkoutState(planKey) {
+      const plan = workoutsData[planKey];
+      if (!plan) return;
+
+      const todayDate = new Date().toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit' });
+
+      workoutState = {};
+      plan.exercises.forEach(ex => {
+        const isLoggedToday = ex.history && ex.history.length > 0 && ex.history[ex.history.length - 1].date === todayDate;
+        workoutState[ex.id] = parseLastLogToSets(ex.lastLog, ex.targetSets || 4, ex.targetReps || "8", isLoggedToday);
+      });
+    }
+
+    function parseLastLogToSets(logStr, defaultSetsCount, defaultRepsStr, isDoneInitially = false) {
+      const sets = [];
+      const defaultReps = parseInt(defaultRepsStr) || 8;
+
+      if (!logStr || typeof logStr !== 'string') {
+        for (let i = 0; i < defaultSetsCount; i++) {
+          sets.push({ weight: 50, reps: defaultReps, done: isDoneInitially });
+        }
+        return sets;
+      }
+
+      const parts = logStr.split('/');
+      parts.forEach(part => {
+        const starIdx = part.indexOf('*');
+        if (starIdx !== -1) {
+          const wStr = part.substring(0, starIdx).replace(',', '.');
+          const repsStr = part.substring(starIdx + 1);
+          let w = parseFloat(wStr) || 0;
+          if (wStr.includes('+')) {
+            const sumParts = wStr.split('+').map(p => parseFloat(p) || 0);
+            w = sumParts.reduce((a, b) => a + b, 0);
+          }
+
+          if (repsStr.length > 0) {
+            const digitGroups = repsStr.match(/1[0-2]|\d/g) || [repsStr];
+            digitGroups.forEach(d => {
+              sets.push({ weight: w, reps: parseInt(d) || defaultReps, done: isDoneInitially });
+            });
+          }
+        }
+      });
+
+      while (sets.length < defaultSetsCount) {
+        const lastW = sets.length > 0 ? sets[sets.length - 1].weight : 50;
+        sets.push({ weight: lastW, reps: defaultReps, done: false });
+      }
+
+      return sets.slice(0, defaultSetsCount);
+    }
+
+    // Renderowanie ćwiczeń z ergonomicznymi kafelkami serii
+    function renderWorkoutExercises() {
+      const container = document.getElementById('workout-exercises-container');
+      container.innerHTML = '';
+
+      const plan = workoutsData[activePlanKey];
+      if (!plan || !plan.exercises) return;
+
+      plan.exercises.forEach((ex, exIdx) => {
+        const exSets = workoutState[ex.id] || [];
+        const card = document.createElement('div');
+        card.className = "bg-slate-950 border border-slate-800/90 rounded-2xl p-3.5 sm:p-4 space-y-3";
+
+        let setsHtml = '';
+        exSets.forEach((set, setIdx) => {
+          const isDone = set.done;
+          const bgClass = isDone 
+            ? 'bg-emerald-950/40 border-2 border-emerald-500 text-emerald-300' 
+            : 'bg-slate-900/80 border border-slate-800 hover:border-slate-700 text-slate-200';
+          
+          setsHtml += `
+            <div onclick="openSetEditor('${ex.id}', '${ex.name.replace(/'/g, "\\'")}', ${setIdx})" class="${bgClass} min-h-[58px] rounded-xl p-2.5 text-center cursor-pointer active:scale-95 transition-all shadow-sm flex flex-col justify-center">
+              <div class="flex items-center justify-between text-[10px] font-bold">
+                <span class="text-slate-400">S${setIdx + 1}</span>
+                <span class="${isDone ? 'text-emerald-400' : 'text-slate-600'}">${isDone ? '✓' : '•'}</span>
+              </div>
+              <div class="text-base sm:text-lg font-black text-white font-mono mt-0.5 leading-tight">${set.weight} kg</div>
+              <div class="text-[11px] ${isDone ? 'text-emerald-300 font-bold' : 'text-slate-400'}">${set.reps} powt.</div>
+            </div>
+          `;
+        });
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <h4 class="text-xs sm:text-sm font-bold text-white leading-tight">${exIdx + 1}. ${ex.name}</h4>
+              <div class="text-[11px] text-amber-400 font-mono mt-0.5 truncate">Ostatnio: ${ex.lastLog || 'brak'}</div>
+            </div>
+            <span class="text-[10px] bg-slate-900 text-slate-400 px-2 py-0.5 rounded border border-slate-800 font-bold shrink-0">${exSets.length} serie</span>
+          </div>
+
+          <div class="grid grid-cols-4 gap-2">
+            ${setsHtml}
+          </div>
+        `;
+
+        container.appendChild(card);
+      });
+    }
+
+    // Modal edycji serii (duży panel dolny)
+    function openSetEditor(exId, exName, setIdx) {
+      activeExerciseId = exId;
+      activeSetIdx = setIdx;
+
+      const set = workoutState[exId][setIdx];
+      modalWeight = set.weight;
+      modalReps = set.reps;
+
+      document.getElementById('modal-exercise-name').innerText = exName;
+      document.getElementById('modal-set-title').innerText = `Edycja: Seria ${setIdx + 1}`;
+      updateModalDisplay();
+
+      document.getElementById('set-editor-modal').classList.remove('hidden');
+    }
+
+    function closeSetEditor() {
+      document.getElementById('set-editor-modal').classList.add('hidden');
+    }
+
+    function modifyModalWeight(delta) {
+      modalWeight = Math.max(0, Math.round((modalWeight + delta) * 10) / 10);
+      updateModalDisplay();
+    }
+
+    function modifyModalReps(delta) {
+      modalReps = Math.max(1, modalReps + delta);
+      updateModalDisplay();
+    }
+
+    function updateModalDisplay() {
+      document.getElementById('modal-weight-val').innerHTML = `${modalWeight.toString().replace('.', ',')} <span class="text-sm font-normal text-slate-400">kg</span>`;
+      document.getElementById('modal-reps-val').innerHTML = `${modalReps} <span class="text-sm font-normal text-slate-400">powt.</span>`;
+    }
+
+    function saveModalSet() {
+      if (!activeExerciseId || workoutState[activeExerciseId] === undefined) return;
+
+      const currentSets = workoutState[activeExerciseId];
+      currentSets[activeSetIdx] = {
+        weight: modalWeight,
+        reps: modalReps,
+        done: true
+      };
+
+      // Propagacja ciężaru do kolejnej serii, jeśli nie była zrobiona
+      if (activeSetIdx + 1 < currentSets.length && !currentSets[activeSetIdx + 1].done) {
+        currentSets[activeSetIdx + 1].weight = modalWeight;
+      }
+
+      closeSetEditor();
+      renderWorkoutExercises();
+      showToast(`Zapisano serię ${activeSetIdx + 1}: ${modalWeight} kg × ${modalReps}`);
+    }
+
+    // Zapis i wysyłka do arkusza Google
+    async function saveAndSyncWorkout() {
+      const plan = workoutsData[activePlanKey];
+      if (!plan) return;
+
+      const btn = document.getElementById('save-workout-btn');
+      btn.disabled = true;
+      btn.innerHTML = `<span class="material-symbols-outlined text-lg animate-spin">sync</span> <span>Wysyłanie do Arkusza Google...</span>`;
+
+      const logs = {};
+      plan.exercises.forEach(ex => {
+        const sets = workoutState[ex.id] || [];
+        const groups = [];
+        sets.forEach(s => {
+          const wStr = s.weight.toString().replace('.', ',');
+          const lastGroup = groups[groups.length - 1];
+          if (lastGroup && lastGroup.weight === wStr) {
+            lastGroup.reps.push(s.reps);
+          } else {
+            groups.push({ weight: wStr, reps: [s.reps] });
+          }
+        });
+
+        const formattedParts = groups.map(g => `${g.weight}*${g.reps.join('')}`);
+        logs[ex.id] = formattedParts.join('/');
+      });
+
+      try {
+        const todayDate = new Date().toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit' });
+        const res = await fetch('/api/workout/log', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            planId: activePlanKey,
+            date: todayDate,
+            logs: logs
+          })
+        });
+
+        const data = await res.json();
+        btn.disabled = false;
+        btn.innerHTML = `<span class="material-symbols-outlined text-xl">save</span> <span>💾 Zapisz trening i wyślij do Google Sheets</span>`;
+
+        if (data.success) {
+          showToast(`🚀 Trening ${plan.name} zapisany i wysłany do Arkusza!`);
+          await loadAllAppData();
+        } else {
+          showToast(`Błąd: ${data.message || 'Nie udało się zapisać'}`, true);
+        }
+      } catch (err) {
+        btn.disabled = false;
+        btn.innerHTML = `<span class="material-symbols-outlined text-xl">save</span> <span>💾 Zapisz trening i wyślij do Google Sheets</span>`;
+        showToast("Błąd połączenia z serwerem!", true);
+      }
+    }
+
+    function updateGarminUI(g) {
+      if (!g) return;
+      document.getElementById('garmin-bb-display').innerText = `${g.bodyBattery || 72} / 100`;
+      document.getElementById('garmin-bb-bar').style.width = `${Math.min(g.bodyBattery || 72, 100)}%`;
+      
+      const sMin = g.sleepMinutes || 439;
+      const sH = Math.floor(sMin / 60);
+      const sM = sMin % 60;
+      document.getElementById('garmin-sleep-duration').innerText = `${sH}h ${sM}m`;
+      
+      const deepMin = g.deepMinutes || 82;
+      document.getElementById('garmin-sleep-deep').innerText = `${Math.floor(deepMin/60)}h ${deepMin%60}m`;
+      document.getElementById('garmin-sleep-light').innerText = `5h 00m`;
+      document.getElementById('garmin-sleep-rem').innerText = `57m`;
+
+      document.getElementById('garmin-rhr-display').innerText = `${g.restingHeartRate || 60} bpm`;
+      document.getElementById('garmin-steps-display').innerText = (g.steps || 2877).toLocaleString('pl-PL');
+    }
+
+    function updateRespoHydrationUI(h) {
+      if (!h) return;
+      const total = h.totalMl || 2660;
+      const target = h.targetMl || 2800;
+      const pct = Math.min(Math.round((total / target) * 100), 100);
+
+      document.getElementById('respo-water-val').innerHTML = `${total.toLocaleString('pl-PL')} ml <span class="text-xs font-normal text-slate-400">/ ${(target/1000).toFixed(1)} L</span>`;
+      document.getElementById('respo-water-bar').style.width = `${pct}%`;
+      document.getElementById('respo-water-pct').innerText = `Postęp: ${pct}%`;
+
+      if (h.drinks && h.drinks.length > 0) {
+        const historyText = h.drinks.map(d => `${d.name} ${d.volume}ml (${d.time ? d.time.substring(0, 5) : ''})`).join(', ');
+        document.getElementById('respo-drinks-history').innerText = historyText;
+      }
+    }
+
+    function updateRespoMealsUI(meals) {
+      const list = document.getElementById('respo-meals-list');
+      list.innerHTML = '';
+
+      let eatenKcal = 0, eatenP = 0, eatenC = 0, eatenF = 0;
+
+      meals.forEach((m, idx) => {
+        if (m.eaten) {
+          eatenKcal += (m.kcal || 0);
+          eatenP += (m.protein || 0);
+          eatenC += (m.carbs || 0);
+          eatenF += (m.fat || 0);
+        }
+
+        const row = document.createElement('div');
+        row.className = `flex items-center justify-between p-2.5 rounded-xl border ${m.eaten ? 'bg-emerald-950/40 border-emerald-500/30 text-emerald-300' : 'bg-slate-900/40 border-slate-800 text-slate-400'}`;
+        row.innerHTML = `
+          <div class="min-w-0 pr-2">
+            <div class="font-bold text-white text-xs truncate">${idx + 1}. ${m.name}</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">${m.kcal} kcal • B: ${m.protein}g | W: ${m.carbs}g | T: ${m.fat}g</div>
+          </div>
+          <div class="shrink-0">
+            ${m.eaten ? `<span class="text-[10px] font-bold bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded-full border border-emerald-500/30 whitespace-nowrap">Zjedzone ${m.time ? '@ ' + m.time : '✓'}</span>` : `<span class="text-[10px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded-full whitespace-nowrap">W planie</span>`}
+          </div>
+        `;
+        list.appendChild(row);
+      });
+
+      document.getElementById('respo-kcal-val').innerText = `${eatenKcal} / 2 500 kcal`;
+      document.getElementById('respo-p-val').innerText = `${eatenP}g`;
+      document.getElementById('respo-p-pct').innerText = `${Math.round((eatenP/140)*100)}%`;
+      document.getElementById('respo-p-bar').style.width = `${Math.min(Math.round((eatenP/140)*100), 100)}%`;
+
+      document.getElementById('respo-c-val').innerText = `${eatenC}g`;
+      document.getElementById('respo-c-pct').innerText = `${Math.round((eatenC/280)*100)}%`;
+      document.getElementById('respo-c-bar').style.width = `${Math.min(Math.round((eatenC/280)*100), 100)}%`;
+
+      document.getElementById('respo-f-val').innerText = `${eatenF}g`;
+      document.getElementById('respo-f-pct').innerText = `${Math.round((eatenF/70)*100)}%`;
+      document.getElementById('respo-f-bar').style.width = `${Math.min(Math.round((eatenF/70)*100), 100)}%`;
+
+      document.getElementById('ai-meals-text').innerText = `${eatenKcal} kcal`;
+    }
+
+    let currentCoachTimeSlot = new Date().getHours() < 12 ? 'morning' : 'evening';
+
+    function updateAiCoachUI(ai) {
+      if (!ai) return;
+      document.getElementById('ai-readiness-score').innerText = `${ai.readinessScore || 85}%`;
+      document.getElementById('ai-bb-val').innerText = `${ai.bodyBattery || 72}`;
+      const clean = (ai.coachAdvice || 'Świetna regeneracja OUN!').trim().replace(/^"|"$/g, '');
+      document.getElementById('ai-coach-heading').innerText = `"${clean}"`;
+
+      const badge = document.getElementById('coach-day-badge');
+      const sub = document.getElementById('coach-schedule-sub');
+      const switcher = document.getElementById('coach-time-switcher');
+      const titleSub = document.getElementById('coach-title-sub');
+
+      if (ai.dayOfWeek) {
+        const isTrain = ai.isScheduledTrainingDay;
+        if (isTrain) {
+          if (badge) {
+            badge.innerText = `${ai.dayOfWeek} (Planowy Trening)`;
+            badge.className = "font-bold text-emerald-400";
+          }
+          if (sub) sub.innerText = "• Treningi: Pon, Wt, Czw, Pt";
+          if (switcher) switcher.classList.remove('hidden');
+          if (titleSub) titleSub.innerText = "Analiza obciążenia OUN i przygotowanie motoryczne";
+        } else {
+          if (badge) {
+            badge.innerText = `${ai.dayOfWeek} (Dzień Regeneracji & Odnowy)`;
+            badge.className = "font-bold text-amber-400";
+          }
+          if (sub) sub.innerText = `• Cel: Odbudowa na ${ai.nextTrainingDay || 'poniedziałek'}`;
+          if (switcher) switcher.classList.add('hidden');
+          if (titleSub) titleSub.innerText = "Protokół naprawczy, ładowanie Body Battery i regulacja HRV";
+        }
+      }
+
+      if (ai.timeSlot) {
+        currentCoachTimeSlot = ai.timeSlot;
+        updateTimeSlotButtons(ai.timeSlot);
+      }
+    }
+
+    function updateTimeSlotButtons(slot) {
+      const btnM = document.getElementById('btn-slot-morning');
+      const btnE = document.getElementById('btn-slot-evening');
+      if (slot === 'morning') {
+        btnM.className = "px-2.5 py-1 rounded-lg transition-all bg-indigo-600 text-white font-bold shadow-sm";
+        btnE.className = "px-2.5 py-1 rounded-lg transition-all text-slate-400 hover:text-white";
+      } else {
+        btnE.className = "px-2.5 py-1 rounded-lg transition-all bg-indigo-600 text-white font-bold shadow-sm";
+        btnM.className = "px-2.5 py-1 rounded-lg transition-all text-slate-400 hover:text-white";
+      }
+    }
+
+    async function setCoachTimeSlot(slot) {
+      currentCoachTimeSlot = slot;
+      updateTimeSlotButtons(slot);
+      const heading = document.getElementById('ai-coach-heading');
+      heading.innerText = `Analizowanie danych dla pory: ${slot === 'morning' ? 'Rano (6:00)' : 'Wieczorem (17:00)'}...`;
+      try {
+        const res = await fetch(`/api/ai/holistic-coach?timeSlot=${slot}`);
+        const data = await res.json();
+        if (data.success) {
+          updateAiCoachUI(data);
+          showToast(`Zaktualizowano poradę dla: ${slot === 'morning' ? 'Rano 6:00' : 'Wieczorem 17:00'}`);
+        }
+      } catch (e) {
+        showToast("Błąd pobierania porady AI", true);
+      }
+    }
+
+    async function syncGarminNow() {
+      const btn = document.getElementById('garmin-refresh-btn');
+      btn.innerHTML = `<span class="material-symbols-outlined text-sm animate-spin">sync</span> <span>Łączenie z Garmin...</span>`;
+      try {
+        const res = await fetch('/api/garmin/sync', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({})
+        });
+        const data = await res.json();
+        if (data.success && data.stats) {
+          updateGarminUI(data.stats);
+          showToast(data.message || "Pobrano dane z Garmin Venu 2!");
+          const aiRes = await fetch('/api/ai/holistic-coach');
+          const aiData = await aiRes.json();
+          if (aiData.success) updateAiCoachUI(aiData);
+        }
+      } catch (e) {
+        showToast("Błąd synchronizacji z Garmin Connect", true);
+      } finally {
+        btn.innerHTML = `<span class="material-symbols-outlined text-sm">watch</span> <span>Pobierz świeże dane z Garmin Venu 2</span>`;
+      }
+    }
+
+    async function syncRespoNow() {
+      const btn = document.getElementById('respo-refresh-btn');
+      btn.innerHTML = `<span class="material-symbols-outlined text-sm animate-spin">sync</span> <span>Pobieranie z Respo...</span>`;
+      try {
+        const res = await fetch('/api/respo/sync');
+        const data = await res.json();
+        if (data.success) {
+          if (data.hydration) updateRespoHydrationUI(data.hydration);
+          if (data.meals) updateRespoMealsUI(data.meals);
+          updateRespoSessionUI(data.sessionExpired);
+          if (data.fromCache) {
+            showToast(data.warning || "Użyto danych z lokalnego bufora");
+          } else {
+            showToast("Zsynchronizowano na żywo z aplikacją Respo!");
+          }
+          const aiRes = await fetch('/api/ai/holistic-coach');
+          const aiData = await aiRes.json();
+          if (aiData.success) updateAiCoachUI(aiData);
+        } else {
+          showToast(data.error || "Błąd synchronizacji z Centrum Respo", true);
+        }
+      } catch (e) {
+        showToast("Błąd połączenia z Centrum Respo", true);
+      } finally {
+        btn.innerHTML = `<span class="material-symbols-outlined text-sm">restaurant</span> <span>Odśwież stan z Centrum Respo</span>`;
+      }
+    }
+
+    // Dynamiczny wskaźnik i formularz sesji Respo
+    function updateRespoSessionUI(isExpired) {
+      const alertBox = document.getElementById('respo-session-alert');
+      const badge = document.getElementById('respo-status-badge');
+      if (!alertBox || !badge) return;
+
+      if (isExpired) {
+        alertBox.classList.remove('hidden');
+        badge.className = "text-[10px] font-bold bg-amber-500/20 text-amber-300 px-2.5 py-1 rounded-full border border-amber-500/40 cursor-pointer hover:bg-amber-500/30 flex items-center gap-1 transition-all";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span> Wymaga odświeżenia`;
+      } else {
+        alertBox.classList.add('hidden');
+        badge.className = "text-[10px] font-bold bg-blue-500/20 text-blue-300 px-2.5 py-1 rounded-full border border-blue-500/30 cursor-pointer hover:bg-blue-500/30 flex items-center gap-1 transition-all";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> 100% Pasywne ✓`;
+      }
+    }
+
+    function toggleRespoCookieInput() {
+      const alertBox = document.getElementById('respo-session-alert');
+      if (alertBox) alertBox.classList.toggle('hidden');
+    }
+
+    async function saveRespoCookie() {
+      const input = document.getElementById('respo-cookie-input');
+      const val = input.value.trim();
+      if (!val) {
+        showToast("Wklej wartość ciastka Respo", true);
+        return;
+      }
+      const btn = document.getElementById('btn-save-respo-cookie');
+      btn.innerHTML = `<span class="material-symbols-outlined text-sm animate-spin">sync</span>`;
+      try {
+        const res = await fetch('/api/respo/cookie', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ cookieInput: val })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast(data.message || "Pomyślnie połączono z Centrum Respo!");
+          input.value = "";
+          updateRespoSessionUI(false);
+          if (data.syncResult?.hydration) updateRespoHydrationUI(data.syncResult.hydration);
+          if (data.syncResult?.meals) updateRespoMealsUI(data.syncResult.meals);
+        } else {
+          showToast(data.message || "Nie udało się zautoryzować nowego ciastka", true);
+        }
+      } catch (e) {
+        showToast("Błąd połączenia z serwerem", true);
+      } finally {
+        btn.innerHTML = `<span class="material-symbols-outlined text-sm">save</span> <span>Zapisz</span>`;
+      }
+    }
+
+    function showToast(msg, isError = false) {
+      const toast = document.getElementById('toast');
+      toast.innerText = msg;
+      toast.className = `fixed bottom-20 md:bottom-6 right-4 sm:right-6 z-50 ${isError ? 'bg-rose-900 border-rose-700 text-rose-100' : 'bg-slate-900 border-slate-700 text-white'} text-xs font-bold px-4 py-3 rounded-2xl shadow-2xl transition-all duration-300 opacity-100 transform translate-y-0`;
+      setTimeout(() => {
+        toast.className = toast.className.replace('opacity-100 translate-y-0', 'opacity-0 translate-y-2 pointer-events-none');
+      }, 3000);
+    }
+
+    // ==========================================
+    // PWA & WEB PUSH NOTIFICATIONS DLA ANDROIDA
+    // ==========================================
+    function urlBase64ToUint8Array(base64String) {
+      const padding = '='.repeat((4 - base64String.length % 4) % 4);
+      const base64 = (base64String + padding).replace(/\-/g, '+').replace(/_/g, '/');
+      const rawData = window.atob(base64);
+      const outputArray = new Uint8Array(rawData.length);
+      for (let i = 0; i < rawData.length; ++i) {
+        outputArray[i] = rawData.charCodeAt(i);
+      }
+      return outputArray;
+    }
+
+    async function initPushServiceWorker() {
+      if ('serviceWorker' in navigator) {
+        try {
+          const reg = await navigator.serviceWorker.register('/sw.js');
+          console.log('[SW] Service Worker zarejestrowany:', reg.scope);
+          checkPushSubscription(reg);
+        } catch (err) {
+          console.warn('[SW] Rejestracja nie powiodła się:', err);
+        }
+      }
+    }
+
+    async function checkPushSubscription(reg) {
+      if (!('PushManager' in window)) return;
+      try {
+        const sub = await reg.pushManager.getSubscription();
+        updatePushButtons(!!sub);
+      } catch (e) {
+        console.warn('Błąd sprawdzania push:', e);
+      }
+    }
+
+    function updatePushButtons(isSubscribed) {
+      const btnText = document.getElementById('push-btn-text');
+      const pushIcon = document.getElementById('push-icon');
+      const testBtn = document.getElementById('btn-test-push');
+      if (isSubscribed) {
+        if (btnText) btnText.innerText = 'Aktywne 🔔';
+        if (pushIcon) {
+          pushIcon.className = 'material-symbols-outlined text-sm text-emerald-400';
+          pushIcon.innerText = 'notifications_active';
+        }
+        if (testBtn) testBtn.classList.remove('hidden');
+      } else {
+        if (btnText) btnText.innerText = 'Włącz powiadomienia';
+        if (pushIcon) {
+          pushIcon.className = 'material-symbols-outlined text-sm text-amber-400';
+          pushIcon.innerText = 'notifications';
+        }
+        if (testBtn) testBtn.classList.add('hidden');
+      }
+    }
+
+    async function togglePushNotifications() {
+      if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+        showToast('Twoja przeglądarka nie wspiera Web Push.', true);
+        return;
+      }
+
+      try {
+        const reg = await navigator.serviceWorker.ready;
+        let sub = await reg.pushManager.getSubscription();
+
+        if (sub) {
+          await sub.unsubscribe();
+          updatePushButtons(false);
+          showToast('Powiadomienia zostały wyłączone.');
+          return;
+        }
+
+        const perm = await Notification.requestPermission();
+        if (perm !== 'granted') {
+          showToast('Wymagana zgoda na powiadomienia w przeglądarce.', true);
+          return;
+        }
+
+        const res = await fetch('/api/push/public-key');
+        const keyData = await res.json();
+        if (!keyData.publicKey) {
+          showToast('Błąd pobierania klucza VAPID z serwera.', true);
+          return;
+        }
+
+        const convertedVapidKey = urlBase64ToUint8Array(keyData.publicKey);
+        sub = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: convertedVapidKey
+        });
+
+        const saveRes = await fetch('/api/push/subscribe', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(sub)
+        });
+        const saveData = await saveRes.json();
+        if (saveData.success) {
+          updatePushButtons(true);
+          showToast('🔔 Powiadomienia włączone!');
+        } else {
+          showToast('Błąd rejestracji subskrypcji na serwerze.', true);
+        }
+      } catch (err) {
+        console.error('Błąd aktywacji push:', err);
+        showToast('Błąd aktywacji powiadomień: ' + err.message, true);
+      }
+    }
+
+    async function sendTestPush() {
+      try {
+        showToast('Wysyłam testowe powiadomienie...');
+        const res = await fetch('/api/push/test', { method: 'POST' });
+        const data = await res.json();
+        if (data.success) {
+          showToast('✉️ Test wysłany! Sprawdź telefon.');
+        } else {
+          showToast('Błąd wysyłki: ' + (data.message || data.error || 'Brak subskrypcji'), true);
+        }
+      } catch (e) {
+        showToast('Błąd połączenia z serwerem testu', true);
+      }
+    }
+  </script>
+</body>
+</html>
