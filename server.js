@@ -1298,7 +1298,7 @@ app.post('/api/workout/log', async (req, res) => {
 
   // Synchronizacja z zewnętrznym Arkuszem Google (jeśli skonfigurowano Webhook)
   let sheetSyncStatus = null;
-  const webhookUrl = process.env.GOOGLE_SHEET_WEBHOOK_URL;
+  const webhookUrl = process.env.GOOGLE_SHEET_WEBHOOK_URL || 'https://script.google.com/macros/s/AKfycbzulHfqCSdXB8da3_PrVD_5Yc7MdR9ej5gOgzNEjh-BnU9tbuekYhMFzieaItSGyZbb/exec';
   if (webhookUrl && webhookUrl.startsWith('http')) {
     try {
       console.log(`Wysyłanie danych treningu ${plan.name} (${sessionDate}) do Arkusza Google...`);
@@ -1314,7 +1314,16 @@ app.post('/api/workout/log', async (req, res) => {
       });
       const respText = await response.text();
       console.log("Odpowiedź z Arkusza Google:", respText);
-      sheetSyncStatus = "Wysłano do Arkusza Google!";
+      let sheetDetail = "";
+      try {
+        const parsed = JSON.parse(respText);
+        if (parsed.success) {
+          sheetDetail = `(kolumna ${parsed.columnLetter || parsed.column || 'AT'})`;
+        } else if (parsed.error) {
+          sheetDetail = `(błąd: ${parsed.error})`;
+        }
+      } catch (e) {}
+      sheetSyncStatus = `Wysłano do Arkusza Google ${sheetDetail}!`;
     } catch (sheetErr) {
       console.error("Błąd synchronizacji z Arkuszem Google:", sheetErr.message);
       sheetSyncStatus = `Błąd synchronizacji: ${sheetErr.message}`;

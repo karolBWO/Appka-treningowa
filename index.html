@@ -40,7 +40,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 leading-tight">
             <span class="font-bold text-white text-sm truncate">Karol</span>
-            <span class="text-[9px] uppercase font-bold tracking-wider bg-emerald-500/20 text-emerald-400 px-1.5 py-0.5 rounded border border-emerald-500/30 shrink-0">v2.6 Live</span>
+            <span class="text-[9px] uppercase font-bold tracking-wider bg-emerald-500/20 text-emerald-400 px-1.5 py-0.5 rounded border border-emerald-500/30 shrink-0">v2.7 Live</span>
           </div>
           <div class="text-[11px] text-slate-400 truncate" id="current-date-display">
             Wczytywanie daty...
@@ -205,9 +205,9 @@
         </div>
 
         <!-- Duży przycisk wysyłki do Google Sheets -->
-        <button onclick="saveAndSyncWorkout()" id="save-workout-btn" class="w-full h-14 rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-98 text-white font-black text-sm sm:text-base transition-all shadow-xl shadow-emerald-600/30 flex items-center justify-center gap-2.5 mt-4">
+        <button onclick="saveAndSyncWorkout()" id="save-workout-btn" class="w-full h-14 rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-98 text-white font-black text-sm sm:text-base transition-all shadow-xl shadow-emerald-600/30 flex items-center justify-center gap-2 mt-4">
           <span class="material-symbols-outlined text-xl">save</span>
-          <span>💾 Zapisz trening i wyślij do Google Sheets</span>
+          <span>Zapisz trening i wyślij do Google Sheets</span>
         </button>
       </section>
 
@@ -729,12 +729,9 @@
       const plan = workoutsData[planKey];
       if (!plan) return;
 
-      const todayDate = new Date().toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit' });
-
       workoutState = {};
       plan.exercises.forEach(ex => {
-        const isLoggedToday = ex.history && ex.history.length > 0 && ex.history[ex.history.length - 1].date === todayDate;
-        workoutState[ex.id] = parseLastLogToSets(ex.lastLog, ex.targetSets || 4, ex.targetReps || "8", isLoggedToday);
+        workoutState[ex.id] = parseLastLogToSets(ex.lastLog, ex.targetSets || 4, ex.targetReps || "8", false);
       });
     }
 
@@ -857,7 +854,6 @@
                 <span class="w-3.5 h-3.5 rounded-full bg-emerald-500/30 text-emerald-300 flex items-center justify-center text-[9px] font-black">✓</span>
                 <span>S${setIdx + 1}</span>
               </span>
-              <span class="text-[8px] uppercase tracking-wider font-extrabold bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded">ZROBIONE</span>
             `;
             weightClass = "text-emerald-200";
             repsClass = "text-emerald-300 font-bold";
@@ -1072,10 +1068,16 @@
       btn.innerHTML = `<span class="material-symbols-outlined text-lg animate-spin">sync</span> <span>Wysyłanie do Arkusza Google...</span>`;
 
       const logs = {};
+      let completedExercisesCount = 0;
+
       plan.exercises.forEach(ex => {
         const sets = workoutState[ex.id] || [];
+        const doneSets = sets.filter(s => s.done);
+        if (doneSets.length === 0) return; // Pomijamy ćwiczenia, w których nie zrobiono żadnej serii
+
+        completedExercisesCount++;
         const groups = [];
-        sets.forEach(s => {
+        doneSets.forEach(s => {
           const wStr = s.weight.toString().replace('.', ',');
           const lastGroup = groups[groups.length - 1];
           if (lastGroup && lastGroup.weight === wStr) {
@@ -1088,6 +1090,13 @@
         const formattedParts = groups.map(g => `${g.weight}*${g.reps.join('')}`);
         logs[ex.id] = formattedParts.join('/');
       });
+
+      if (completedExercisesCount === 0) {
+        btn.disabled = false;
+        btn.innerHTML = `<span class="material-symbols-outlined text-xl">save</span> <span>Zapisz trening i wyślij do Google Sheets</span>`;
+        showToast("Nie wykonano jeszcze żadnej serii w tym treningu!", true);
+        return;
+      }
 
       try {
         const todayDate = new Date().toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit' });
@@ -1103,10 +1112,10 @@
 
         const data = await res.json();
         btn.disabled = false;
-        btn.innerHTML = `<span class="material-symbols-outlined text-xl">save</span> <span>💾 Zapisz trening i wyślij do Google Sheets</span>`;
+        btn.innerHTML = `<span class="material-symbols-outlined text-xl">save</span> <span>Zapisz trening i wyślij do Google Sheets</span>`;
 
         if (data.success) {
-          showToast(`🚀 Trening ${plan.name} zapisany i wysłany do Arkusza!`);
+          showToast(`🚀 Trening ${plan.name} zapisany w Arkuszu Google!`);
           await loadAllAppData();
         } else {
           showToast(`Błąd: ${data.message || 'Nie udało się zapisać'}`, true);
