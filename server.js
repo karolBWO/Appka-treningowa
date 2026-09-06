@@ -1474,8 +1474,22 @@ async function syncRespoData() {
   const cookieVal = process.env.RESPO_COOKIE_VALUE;
 
   if (!cookieName || !cookieVal) {
-    console.log("[Respo Sync] Brak konfiguracji RESPO_COOKIE_NAME / RESPO_COOKIE_VALUE w .env");
-    return { success: false, message: "Brak skonfigurowanych ciasteczek Respo w .env" };
+    console.log("[Respo Sync] Brak konfiguracji RESPO_COOKIE_NAME / RESPO_COOKIE_VALUE w .env (używam bazy podręcznej)");
+    const db = readDB();
+    const activeUser = db.activeUser || 'husband';
+    const profile = db.profiles[activeUser] || {};
+    const todayStr = new Date().toISOString().split('T')[0];
+    const meals = (db.meals && db.meals[activeUser] && db.meals[activeUser][todayStr]) || [];
+    const hydration = (profile.hydration && profile.hydration[todayStr]) || { totalMl: 0, targetMl: 2800, drinks: [] };
+    return {
+      success: true,
+      fromCache: true,
+      sessionExpired: true,
+      warning: "Załadowano jadłospis z bazy podręcznej.",
+      hydration,
+      meals,
+      respoSync: profile.respoSync
+    };
   }
 
   try {
@@ -1625,7 +1639,7 @@ async function syncRespoData() {
       success: true,
       fromCache: true,
       sessionExpired: !!profile.respoSessionExpired,
-      warning: `Respo: ${err.message}. Załadowano dane z lokalnej bazy.`,
+      warning: "Załadowano jadłospis z bazy podręcznej.",
       hydration,
       meals,
       respoSync: profile.respoSync

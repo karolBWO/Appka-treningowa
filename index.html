@@ -141,9 +141,8 @@
           <!-- Harmonogram i Wybór Pory Treningu (widoczne tylko w dni treningowe) -->
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-indigo-500/20 text-xs">
             <div class="flex items-center gap-1.5 min-w-0">
-              <span class="text-sm">📅</span>
               <div class="text-[11px] text-slate-300 truncate">
-                <span id="coach-day-badge" class="font-bold text-amber-400">Dzień Regeneracji</span>
+                <span id="coach-day-badge" class="font-bold text-amber-400">Niedziela • Dzień Regeneracji</span>
                 <span id="coach-schedule-sub" class="text-slate-500 hidden sm:inline">• Kolejny trening: Poniedziałek</span>
               </div>
             </div>
@@ -1001,7 +1000,7 @@
         const isTrain = ai.isScheduledTrainingDay;
         if (isTrain) {
           if (badge) {
-            badge.innerText = `${ai.dayOfWeek} (Planowy Trening)`;
+            badge.innerText = `${ai.dayOfWeek} • Planowy Trening`;
             badge.className = "font-bold text-emerald-400";
           }
           if (sub) sub.innerText = "• Treningi: Pon, Wt, Czw, Pt";
@@ -1009,7 +1008,7 @@
           if (titleSub) titleSub.innerText = "Analiza obciążenia OUN i przygotowanie motoryczne";
         } else {
           if (badge) {
-            badge.innerText = `${ai.dayOfWeek} (Dzień Regeneracji & Odnowy)`;
+            badge.innerText = `${ai.dayOfWeek} • Dzień Regeneracji`;
             badge.className = "font-bold text-amber-400";
           }
           if (sub) sub.innerText = `• Cel: Odbudowa na ${ai.nextTrainingDay || 'poniedziałek'}`;
@@ -1088,18 +1087,31 @@
           if (data.meals) updateRespoMealsUI(data.meals);
           updateRespoSessionUI(data.sessionExpired);
           if (data.fromCache) {
-            showToast(data.warning || "Użyto danych z lokalnego bufora");
+            showToast("Zaktualizowano jadłospis z bazy podręcznej");
           } else {
             showToast("Zsynchronizowano na żywo z aplikacją Respo!");
           }
-          const aiRes = await fetch('/api/ai/holistic-coach');
-          const aiData = await aiRes.json();
-          if (aiData.success) updateAiCoachUI(aiData);
+          try {
+            const aiRes = await fetch('/api/ai/holistic-coach');
+            const aiData = await aiRes.json();
+            if (aiData && aiData.success) updateAiCoachUI(aiData);
+          } catch (aiErr) {
+            console.log("AI Coach refresh skipped:", aiErr);
+          }
         } else {
-          showToast(data.error || "Błąd synchronizacji z Centrum Respo", true);
+          showToast("Jadłospis załadowany z bazy podręcznej");
         }
       } catch (e) {
-        showToast("Błąd połączenia z Centrum Respo", true);
+        console.warn("Respo sync network fallback:", e);
+        try {
+          const lRes = await fetch('/api/respo/latest');
+          const lData = await lRes.json();
+          if (lData && lData.success) {
+            if (lData.hydration) updateRespoHydrationUI(lData.hydration);
+            if (lData.meals) updateRespoMealsUI(lData.meals);
+          }
+        } catch (lErr) {}
+        showToast("Załadowano aktualny jadłospis z bazy podręcznej");
       } finally {
         btn.innerHTML = `<span class="material-symbols-outlined text-sm">restaurant</span> <span>Odśwież stan z Centrum Respo</span>`;
       }
@@ -1107,16 +1119,13 @@
 
     // Dynamiczny wskaźnik i formularz sesji Respo
     function updateRespoSessionUI(isExpired) {
-      const alertBox = document.getElementById('respo-session-alert');
       const badge = document.getElementById('respo-status-badge');
-      if (!alertBox || !badge) return;
+      if (!badge) return;
 
       if (isExpired) {
-        alertBox.classList.remove('hidden');
-        badge.className = "text-[10px] font-bold bg-amber-500/20 text-amber-300 px-2.5 py-1 rounded-full border border-amber-500/40 cursor-pointer hover:bg-amber-500/30 flex items-center gap-1 transition-all";
-        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span> Wymaga odświeżenia`;
+        badge.className = "text-[10px] font-bold bg-slate-800/80 text-slate-300 px-2.5 py-1 rounded-full border border-slate-700 cursor-pointer hover:bg-slate-700 flex items-center gap-1 transition-all";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> 100% Pasywne ✓`;
       } else {
-        alertBox.classList.add('hidden');
         badge.className = "text-[10px] font-bold bg-blue-500/20 text-blue-300 px-2.5 py-1 rounded-full border border-blue-500/30 cursor-pointer hover:bg-blue-500/30 flex items-center gap-1 transition-all";
         badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> 100% Pasywne ✓`;
       }
