@@ -34,12 +34,29 @@ const PORT = process.env.PORT || 3000;
 // Middleware
 app.use(cors());
 app.use(bodyParser.json());
-// Zapobieganie agresywnemu buforowaniu index.html przez przeglądarki mobilne
+// Zapobieganie agresywnemu buforowaniu index.html oraz wsparcie dla wrzucenia w roocie lub w /public
 app.get(['/', '/index.html'], (req, res) => {
   res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
   res.setHeader('Pragma', 'no-cache');
   res.setHeader('Expires', '0');
-  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+
+  const rootIndex = path.join(__dirname, 'index.html');
+  const pubIndex = path.join(__dirname, 'public', 'index.html');
+
+  if (fs.existsSync(rootIndex) && fs.existsSync(pubIndex)) {
+    const rootStat = fs.statSync(rootIndex);
+    const pubStat = fs.statSync(pubIndex);
+    if (rootStat.mtimeMs >= pubStat.mtimeMs) {
+      return res.sendFile(rootIndex);
+    } else {
+      return res.sendFile(pubIndex);
+    }
+  } else if (fs.existsSync(pubIndex)) {
+    return res.sendFile(pubIndex);
+  } else if (fs.existsSync(rootIndex)) {
+    return res.sendFile(rootIndex);
+  }
+  res.status(404).send('Nie znaleziono pliku index.html');
 });
 
 app.use(express.static(path.join(__dirname, 'public')));
